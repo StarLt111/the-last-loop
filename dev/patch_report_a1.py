@@ -96,7 +96,7 @@ edits.append((
     """table([
  ['Run', 'Outcome', 'Turns', 'What it exercises'],
  ['clean run (start(win))', 'win, score 198', '10/24', 'joint plans, welds, recapture, map'],
- ['run after a seizure', 'win, score 166', '11/24', 'setback, strikes, replan, recovery'],
+ ['run after a seizure', 'win, score 162', '11/24', 'setback, strikes, replan, recovery'],
  ['idle with the fuse', 'fuse_lost, score 25', '9/24', 'pounce, extract, mode change'],
  ['sit still', 'deadline, score 5', '24/24', 'clock, welds expiring, fallback'],
  ['no planner on the machine', 'still playable', '-', 'reactivity, BFS, degradation'],

@@ -15,7 +15,7 @@ Ranking rule: *lost marks × certainty ÷ hours*.
 | Id | Item | Why | Hours |
 |---|---|---|---|
 | **A1 ✅** | tolerance and fixed demonstrations (`difficulty_setting/5`, `scenario_setting/4`, `setback/1`, `clear/2`, `challenge`) | the viva needs a guaranteed win *and* a guaranteed loss; without tolerance a single mistake ended the run, and without `challenge` the game could not be won at all | done |
-| A2 | make `seize` and `extract` reachable in normal play | the brief asks whether every action is used | 1.5 |
+| A2 ✅ | `seize` and `extract` reachable in normal play, and shown in the transcript | the brief asks whether every action is used | done |
 | A3 | colour (ANSI) or web interface | 30-mark interface item | 1 / 5 |
 | A4 | `plunit` suite, 12 cases | regression safety before the viva | 2 |
 | A5 | one source of truth for the rules | `legal/1` and the PDDL preconditions can drift | 1 |

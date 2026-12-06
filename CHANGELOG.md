@@ -14,6 +14,39 @@ All notable changes to this project. Format follows
 
 Nothing yet. / 暂无。
 
+## [1.1.1] — 2026-12-07
+
+### Changed
+
+- `transcript.txt` now records three sessions instead of one: the clean win (198), a win
+  after a seizure (162) and a loss (25). Every one of the five planner actions is visible
+  in the file - `cut_off` executes seven times as a weld, `seize` once, `pounce` three
+  times and `extract` once - which is what the brief asks when it asks whether all the
+  actions are used.
+- `dev/transcript_sessions.py` records the three sessions and stitches them together.
+
+### Fixed
+
+- The recover demonstration scores 162, not the 166 the 1.1.0 notes recorded: the
+  `warden_moves_on/1` change altered where the fuse comes back to.
+- The report and the notes used to count the action by its hyphenated name (`cut-off`),
+  which never appears in the output; the plans spell it `cut_off`. The counts are now
+  measured on the real spelling.
+
+## 中文
+
+### 变更
+
+- `transcript.txt` 从一局扩展为三段：干净通关（198 分）、被抓一次后通关（162 分）、失败局
+  （25 分）。5 个规划动作全部可见——`cut_off` 以焊轨形式执行 7 次、`seize` 1 次、`pounce`
+  3 次、`extract` 1 次。这正是评分表「是否都在游戏里被用到」要的证据。
+- 新增 `dev/transcript_sessions.py`：录三段会话并拼接成一个文件。
+
+### 修复
+
+- 之前统计动作出现次数时用的是连字符写法 `cut-off`，而计划行里实际写作 `cut_off`，导致
+  统计结果恒为 0；现按真实拼写统计。
+
 ## [1.1.0] — 2026-12-07
 
 ### Added

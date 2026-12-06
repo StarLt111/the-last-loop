@@ -45,7 +45,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 ```
 
 The four fixed demonstrations: `start(win)` (win, 198), `start(lose)` (the Scavenger takes
-the fuse, 25), `start(recover)` (survive a seizure and still win, 166), `start(deadline)`
+the fuse, 25), `start(recover)` (survive a seizure and still win, 162), `start(deadline)`
 (never leave the platform, 5). `easy.` / `normal.` / `hard.` change the tolerance.
 
 Full instructions, command reference, demo scripts and troubleshooting:
@@ -100,7 +100,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 ```
 
 四个固定演示：`start(win)`（胜，198 分）、`start(lose)`（保险丝被带走，25 分）、
-`start(recover)`（被抢一次仍通关，166 分）、`start(deadline)`（原地不动超时，5 分）。
+`start(recover)`（被抢一次仍通关，162 分）、`start(deadline)`（原地不动超时，5 分）。
 `easy.` / `normal.` / `hard.` 改变容错额度。
 
 完整说明、命令表、演示脚本与排错：[`docs/USAGE.md`](docs/USAGE.md)。

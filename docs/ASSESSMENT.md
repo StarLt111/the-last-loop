@@ -42,12 +42,12 @@
 | 评分表要求 | 提交物证据 | 判定 |
 |---|---|---|
 | 实现了多少动作 | 5 个：`cruise`、`cut-off`、`seize`、`pounce`、`extract`，带类型层次限制权限 | ✅ 但数量偏少 |
-| **是否都在游戏里被用到** | 代码路径齐全；**但只有 `transcript.txt` 是评卷人唯一能核对的材料**，其中 `extract` 一次都没出现，`cut-off` 只出现在 `[plan]` 行、没有一次"真的焊上了"的执行记录 | ⚠️ **证据不足** |
+| **是否都在游戏里被用到** | `transcript.txt` 现在有三段会话：计划行 `cruise` 17 次、`cut_off` 13 次、`seize` 6 次、`pounce` 8 次、`extract` 2 次，且 `welds the track … shut`（7 次）、`rips the live fuse`、`leaves the loop at l5` 三种叙事都真的打印过 | ✅ 满足 |
 | 动作合法性校验 | `legal/1`（`lastloop.pl:1017`）逐条对应前置条件；`execute_round/4` 校验后才 `apply_action/2` | ✅ 充分 |
 | 非法动作策略 | 判 stale → 丢计划 → 消耗预算重规划（`ensure_plan/0`） | ✅ 充分 |
 | "无解"策略 | 三级目标降级 + `fallback_round/0` + BFS | ✅ 充分 |
 
-**扣分点**：① 动作只有 5 个，且 `extract` 是"稀有路径"，评卷人无法在提交物里验证它被执行过；② 报告 §4.6 声称 transcript 里有 `escaped(s1)` 的计划，**实际 transcript 里没有**——这种"报告与材料对不上"会被视为夸大。→ **扣 3–5**。
+**扣分点**：动作只有 5 个（数量本身有限），`extract` 仍是稀有路径、只能靠第三段会话看到。原先的"证据不足"与"报告与材料对不上"两条已在 1.1.0 / 1.1.1 关闭。→ **扣 1–2**。
 
 ### 2.3 (b)(b) Plan Dynamics — 20 分 → 估 **17–18**
 

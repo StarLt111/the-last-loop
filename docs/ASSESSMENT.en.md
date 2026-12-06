@@ -31,7 +31,7 @@ complexity of the inventory (one capacity dimension).
 | The brief asks | Evidence | Verdict |
 |---|---|---|
 | how many PDDL actions | 5, typed STRIPS | met |
-| are they all used | `cruise`, `cut-off`, `pounce` in the winning transcript; `seize`, `extract` in `start(lose)` | met since 1.1.0 |
+| are they all used | `transcript.txt` holds three sessions: 17 `cruise`, 13 `cut_off`, 6 `seize`, 8 `pounce` and 2 `extract` plan steps, with the weld, the rip and the escape all narrated | met since 1.1.1 |
 | action validation | `legal/1` re-checks every precondition before each step | met |
 | illegal action strategies | plan abandoned, replan, budget | met |
 | "no solution" strategies | three-level goal fallback + reactive BFS | met |

@@ -32,7 +32,7 @@
 | `lastloop.pl` | 游戏源码，入口 `start/0` | ✅ |
 | `adversary_domain.pddl` | 类型化 STRIPS 域，5 个动作 | ✅ |
 | `adversary_problem.pddl` | 开局自动导出的基线 problem | ✅ |
-| `transcript.txt` | 8 回合真实通关实录（含规划输出与结算） | ✅ |
+| `transcript.txt` | 三段真实会话：10 回合通关（198 分）、被抓一次后通关（162 分）、失败局（25 分）；5 个 PDDL 动作全部被执行 | ✅ |
 | `report.pdf` | 6 页 / 2868 词报告（docx 源同目录） | ✅ |
 | `JC4002-CS-Group-1.zip` | 上述 5 个文件的打包（`tools/package_zip.py` 生成） | ✅ |
 
@@ -88,8 +88,16 @@
 
 ### 4.4 Transcript — 5 分
 
-`transcript.txt` 是真实运行输出的逐字记录（8 回合通关，含 `[plan] ...` 规划行、地图、状态行、
-结局与计分），由 `dev/make_transcript.py` 用脚本化输入重新跑出，非手写拼接。**达成**。
+`transcript.txt` 是真实运行输出的逐字记录，由 `dev/transcript_sessions.py` 跑出，非手写拼接。
+文件含三段会话，覆盖全部 5 个 PDDL 动作：
+
+| 会话 | 场景 | 结局 | 出现的动作 |
+|---|---|---|---|
+| 1 | `start(win)` 种子 9 | 10 回合通关，198 分 | `cruise` `cut_off`（焊轨 2 次） `pounce` |
+| 2 | `start(recover)` 种子 12 | 被 Warden 抓一次（`Setback 1 of 2`）后仍通关，162 分 | `cruise` `cut_off` `seize` `pounce` |
+| 3 | `start(lose)` 种子 2 | 保险丝被抢并被带离环线，25 分 | `cruise` `cut_off` `pounce` `extract` |
+
+**达成**。
 
 ### 4.5 Report — 10 分
 
@@ -138,7 +146,7 @@
 | G4 | `vendor/` 方案依赖本机目录结构；评卷机器上若没装 pyperplan 会退化为无规划模式 | 最坏情况下 40 分规划相关得分受影响 | P1 | 交付说明里写清 `pip install pyperplan`（`USAGE.md` 2.4 已写）；必要时把 `vendor/pyperplan` 一并附在 ZIP 外单独提供 |
 | G5 | PDDL 前置条件与 Prolog `legal/1` 是两份独立描述 | 改一处忘另一处会导致计划被误判非法 | P1 | v1.1 计划：从域文件解析前置条件生成校验器，或改为"规划器只提议、解释器单点裁决" |
 | G6 | 口头演示（15 分）零准备：无 slides、无排练 | 直接丢分 | P0 | 按 `USAGE.md` 第 7 节写 10 分钟提纲：动机 1 min → 架构图 2 min → 现场赢局 3 min → 现场输局 1.5 min → 规划器/演化讲解 2 min → Q&A |
-| G7 | `extract` 只在失败局出现，胜利 transcript 里没有 | 评卷人可能认为该动作没被用到 | P1 | 1.1.0 起 `start(lose)` 稳定复现该结局；答辩时演示一局 `start(lose)` 即可 |
+| G7 | —（1.1.1 已关闭：`transcript.txt` 第三段会话里 `extract` 真被执行，5 个动作全部可见） | — | 已关闭 | 见 `IMPROVEMENTS.md` A2 |
 | G8 | —（1.1.0 已解决：`difficulty_setting/5` 提供三档容错，`normal` 允许 2 次失误） | — | 已关闭 | 见 `IMPROVEMENTS.md` A1 |
 | G9 | 无 GUI / Web 界面（只有 ASCII） | 计划书列为加分项，不做也不扣分 | P2 | 后续可用 SWI 的 `library(http/http_server)` 包一层 |
 | G10 | 无自动化测试框架，只有脚本化冒烟 | 回归靠人眼 | P2 | 把 `dev/` 下的输入脚本改写为 `plunit` 单元测试 |
@@ -159,7 +167,7 @@
 | (a) Prolog and KB | 30 | 27–30 | 动态事实、4 结局、列表库存+负重、随机事件、算术、实时 ASCII 地图全部具备 |
 | Plan Executions | 20 | 18–20 | 5 动作全用到、双重校验、三级降级 + BFS 兜底 |
 | Plan Dynamics | 20 | 18–20 | 模式演化、双对手、联合计划协作、失效检测 |
-| Transcript | 5 | 5 | 真实通关记录 |
+| Transcript | 5 | 5 | 三段真实会话，5 个动作全覆盖 |
 | Report | 10 | 8–9 | 结构完整、有图有表、词数与格式合规；未覆盖分工说明 |
 | Oral | 15 | 待定 | 未准备（G6） |
 | **合计** | **100** | **76–84（不含 oral 表现加成）** | |

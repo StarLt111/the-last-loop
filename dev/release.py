@@ -59,6 +59,20 @@ NOTES_11 = """## The Last Loop 1.1.0 / 末班环线 1.1.0
 Full notes: https://github.com/StarLt111/the-last-loop/blob/main/CHANGELOG.md
 """
 
+NOTES_111 = """## The Last Loop 1.1.1 / 末班环线 1.1.1
+
+**Changed / 变更**
+- `transcript.txt` now holds three sessions - the clean win (198), a win after a seizure
+  (162) and a loss (25) - so every one of the five planner actions is visible:
+  `cut_off` welds seven times, `seize` once, `pounce` three times, `extract` once.
+- `dev/transcript_sessions.py` records and stitches the three sessions.
+
+**Fixed / 修复**
+- the report's evaluation table now records the 162 the recover run really scores
+- the action counts were measured on `cut-off`, which never appears in the output; the
+  plans spell it `cut_off`
+"""
+
 NOTES_10 = """## The Last Loop 1.0.0 / 末班环线 1.0.0
 
 First complete submission / 首个完整版本.
@@ -87,6 +101,9 @@ def create(tag, name, body, tok):
             data = json.load(resp)
         print('created %-7s %s' % (tag, data['html_url']))
     except urllib.error.HTTPError as exc:
+        if exc.code == 422:
+            print('exists  %-7s (already published)' % tag)
+            return
         detail = exc.read().decode('utf-8', 'replace')[:200]
         print('failed  %-7s HTTP %s %s' % (tag, exc.code, detail))
 
@@ -94,5 +111,6 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.1.1', '1.1.1 - the transcript now shows all five actions / transcript 覆盖全部动作', NOTES_111, tk)
     create('v1.1.0', '1.1.0 - tolerant rules and fixed demonstrations / 容错与固定演示', NOTES_11, tk)
     create('v1.0.0', '1.0.0 - first complete submission / 首个完整版本', NOTES_10, tk)

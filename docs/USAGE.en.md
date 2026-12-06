@@ -135,7 +135,7 @@ Every command ends with a full stop. Case does not matter.
 |---|---|---|
 | clean win | `start(win).` | 10 turns, 198 points |
 | loss by theft | `start(lose).` | take the fuse and stand still; the Scavenger pounces and `extract`s at l5 (25) |
-| win after a mistake | `start(recover).` | one seizure survived, 11 turns, 166 points |
+| win after a mistake | `start(recover).` | one seizure survived, 11 turns, 162 points |
 | loss by deadline | `start(deadline).` | `wait.` 24 times (5) |
 
 The winning route, reproducible from a plain `start.`:
@@ -194,7 +194,7 @@ dropped before the fuse so that wrench + fuse fit in the 4 kg car.
 lastloop.pl              the game
 adversary_domain.pddl    the STRIPS domain (five actions)
 adversary_problem.pddl   baseline problem, dumped at start-up
-transcript.txt           a real winning session
+transcript.txt           three real sessions (win, win after a seizure, loss)
 report.pdf / .docx       the course report
 docs/                    this guide, project notes, improvement plan
 dev/                     development scripts

@@ -31,7 +31,7 @@ Plus five files, all required (a missing file is 0 for the item): `game_name.pl`
 | `lastloop.pl` | repository root | entry point `start/0`, prints the command list, draws the map |
 | `adversary_domain.pddl` | root | typed STRIPS, 5 actions |
 | `adversary_problem.pddl` | root | baseline, dumped by `start/0` |
-| `transcript.txt` | root | winning run, 10 turns, 198 points |
+| `transcript.txt` | root | three real sessions: a 10-turn win (198), a win after a seizure (162) and a loss (25); all five actions appear |
 | `report.pdf` | root | 6 pages, 2998 words |
 
 Packaging: `python tools/package_zip.py --programme CS --group 1`.
@@ -53,8 +53,9 @@ Packaging: `python tools/package_zip.py --programme CS --group 1`.
 
 - Five actions, all reachable: `cruise` (movement), `cut-off` (the Warden welds a link),
   `seize` (the Warden catches the player), `pounce` (the Scavenger takes the fuse),
-  `extract` (the Scavenger leaves the loop with it). The transcript executes `cruise`,
-  `cut-off`, `pounce`; the losing demonstrations execute `seize` and `extract`.
+  `extract` (the Scavenger leaves the loop with it). All five appear in `transcript.txt`:
+  `cruise` and `pounce` in every session, `cut-off` seven times as a weld, `seize` when the
+  Warden catches the player in session 2, `extract` when the Scavenger leaves in session 3.
 - Validation: `legal/1` re-implements every precondition in Prolog and is checked before
   each step; an illegal step abandons the round and forces a replan.
 - No solution: `goal_candidates/1` tries the joint goal, then each adversary's goal alone,
@@ -93,7 +94,7 @@ Priority: P0 affects the mark, P1 affects the viva or maintenance, P2 is optiona
 | G4 | the `vendor/` route depends on this machine's layout; a marker without pyperplan gets the planner-free mode | P1 | the guide says `pip install pyperplan`; ship `vendor/pyperplan` beside the zip |
 | G5 | the PDDL preconditions and the Prolog `legal/1` are two descriptions of one rule | P1 | generate `legal/1` from the domain, or let the interpreter be the single judge |
 | G6 | no oral material at all (15 marks) | P0 | 10-minute outline: motivation 1 min → architecture 2 → live win 3 → live loss 1.5 → planner/evolution 2 → Q&A |
-| G7 | `extract` only appears in the losing runs | P1 | since 1.1.0 `start(lose)` reproduces it; demonstrate one losing run at the viva |
+| G7 | — (closed in 1.1.1: session 3 of the transcript executes `extract`, so all five actions are visible) | closed | see `IMPROVEMENTS.en.md` A2 |
 | G8 | — (closed in 1.1.0: `difficulty_setting/5` gives three tolerance tiers, `normal` allows two seizures) | closed | see `IMPROVEMENTS.en.md` A1 |
 | G9 | text-only interface (a web UI is bonus work) | P2 | `library(http/http_server)` on top of the same KB |
 | G10 | no automated tests, only scripted smokes | P2 | rewrite `dev/` inputs as `plunit` tests |

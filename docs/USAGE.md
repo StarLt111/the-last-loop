@@ -200,7 +200,7 @@ Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
 |---|---|---|
 | 必胜 | `start(win).` | 10 回合通关，198 分 |
 | 必败 | `start(lose).` | 拿上保险丝后原地不动，9 回合后 Scavenger 带走保险丝 |
-| 容错 | `start(recover).` | 被抢一次、抢回来，11 回合仍然通关（166 分） |
+| 容错 | `start(recover).` | 被抢一次、抢回来，11 回合仍然通关（162 分） |
 | 超时 | `start(deadline).` | 一直 `wait.`，24 回合后电路关闭 |
 
 ---
@@ -343,7 +343,7 @@ TheLastLoop/
 ├── lastloop.pl               游戏源码（唯一入口 start/0）
 ├── adversary_domain.pddl     STRIPS 域（5 个动作）
 ├── adversary_problem.pddl    开局自动导出的基线 problem（答辩/交作业用）
-├── transcript.txt            通关实录
+├── transcript.txt            三段真实会话（通关 / 被抓后通关 / 失败）
 ├── report.pdf / report.docx  课程报告与可编辑源
 ├── docs/
 │   ├── USAGE.md              本文档

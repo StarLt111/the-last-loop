@@ -28,7 +28,7 @@
 | 排名 | ID | 事项 | 影响哪一条评分 | 工时 | 依赖 |
 |---|---|---|---|---|---|
 | **A1 ✅** | A1 | 对局可控性：`scenario_setting/4` + `difficulty_setting/5` + `setback/1` + `clear/2` + `challenge/0` | 保证固定必胜/必败可演示 | 已完成 | — |
-| A2 | A2 | 让 `extract` / `cut-off` 在正常对局中真被执行 | Plan Executions「是否都被用到」20 分 | 1.5 h | — |
+| A2 | A2 | 让 `extract` / `cut-off` 在正常对局中真被执行 | Plan Executions「是否都被用到」20 分 | 1.5 h | ✅ 已完成 |
 | A3 | A3 | 界面表现：ANSI 颜色（轻量）／Web 前端（完整） | (a) 30 分里的"界面表现" + "缺创意会扣分" | 1 h / 5 h | — |
 | A4 | A4 | `plunit` 回归测试 12 例 | 不直接得分，是 A5/A6 的安全网 | 2 h | — |
 | A5 | A5 | 规则单点：`legal/1` 与 PDDL 前置条件一致性 | Plan Executions 的"动作校验"可信度 | 1 h（保守）/ 3 h（重构） | A4 |
@@ -46,7 +46,7 @@
    `easy 32/32/30/3`、`normal 28/28/24/2`、`hard 16/16/20/0`；`easy.`/`normal.`/`hard.` 命令随时换档重开。
 2. `scenario_setting(Tag, Seed, Difficulty, Blurb)` 四套固定演示（种子已实测锁定）：
    `win`(9) 10 回合 198 分通关；`lose`(2) 拿上保险丝原地不动 → Scavenger 抢走并经 `extract` 离场；
-   `recover`(12) 被 seize 一次仍通关 166 分；`deadline`(6) 一直 `wait.` 撞 24 回合上限。
+   `recover`(12) 被 seize 一次仍通关 162 分；`deadline`(6) 一直 `wait.` 撞 24 回合上限。
    `start(win).` / `demo(lose).` 都可以在游戏里直接切；`start.` 默认用 `win` 的种子，
    所以**报告与 `transcript.txt` 里的路线开箱即赢**。
 3. 容错机制 `setback/1`：被抓不再立刻输 —— 保险丝掉回站台、你被拖回 l1、扣 4 电、失误 +1；
@@ -65,7 +65,7 @@
 
 **遗留**：难度只影响"容错与预算"，不影响对手智商——对手强弱由计划与地图决定，报告里要如实写。
 
-### A2 · 结局可达性（1.5 h）
+### A2 · 结局可达性（已完成）
 
 **为什么**：评分表 Plan Executions 第一问是"实现了多少个动作、**是否都在游戏里用到**"。
 现在 `extract` 的执行条件极苛刻（Warden 被焊轨隔开时 Scavenger 才带着保险丝跑到 l5），
