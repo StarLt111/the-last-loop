@@ -47,6 +47,12 @@
 :- dynamic planner_backend/1.
 :- dynamic planner_stat/2.
 :- dynamic game_dir_fact/1.
+:- dynamic difficulty/1.      % easy | normal | hard
+:- dynamic power_cap/1.       % maximum traction power at this difficulty
+:- dynamic strike_limit/1.    % seizures survived before the run ends
+:- dynamic strikes/1.         % seizures survived so far
+:- dynamic turn_limit/1.      % turn the loop closes on
+:- dynamic scenario/1.        % which opening this run began from
 
 :- prolog_load_context(directory, Dir),
    assertz(game_dir_fact(Dir)).
@@ -77,17 +83,32 @@ item(lamp,    1, 'hand lamp').
 item(battery, 1, 'spare battery').
 
 capacity(4).              % kg the player's car can carry
-start_energy(14).
 % the goods siding at the substation is the only way off the loop
 exit_station(l5).
 
-turn_limit(20).
+/* Difficulty presets: power cap, starting power, turn limit, and how many
+   setbacks the player survives.  A setback is a seizure the player walks
+   away from: the Warden tows the car to l1, the fuse is left on the
+   platform and four units of power are lost.  The (N+1)th seizure, a fuse
+   taken off the loop, or midnight still ends the run.                   */
+difficulty_setting(easy,   32, 32, 30, 3).
+difficulty_setting(normal, 28, 28, 24, 2).
+difficulty_setting(hard,   16, 16, 20, 0).
+
+/* Demonstration scenarios: a fixed seed and a fixed opening, so that the
+   winning run and the losing run used in the transcript reproduce exactly. */
+scenario_setting(win,       9, normal, 'the clean fuse run').
+scenario_setting(lose,      2, normal, 'take the fuse and sit still').
+scenario_setting(deadline,   6, normal, 'sit still until the loop closes').
+scenario_setting(recover,   12, normal, 'survive a seizure and still win').
 
 cost(drive,    2).
 cost(take,     1).
 cost(drop,     1).
 cost(restore,  1).
 cost(use,      0).
+cost(clear,    2).
+cost(challenge, 2).
 cost(wait,     0).
 
 av_name(w1, 'Warden').
@@ -104,7 +125,36 @@ pos(l5, 12, 39).
    3.  State initialisation
    ------------------------------------------------------------------ */
 reset_state :-
-    set_random(seed(20261206)),
+    (   difficulty(D0)
+    ->  true
+    ;   D0 = normal
+    ),
+    reset_state(D0).
+
+/* reset_state(Tag): Tag is a difficulty (easy/normal/hard) or a demo
+   scenario (win/lose/deadline).  A scenario pins the seed as well, which is
+   what makes the runs in the transcript reproducible. */
+reset_state(Tag) :-
+    (   difficulty_setting(Tag, _, _, _, _)
+    ->  default_seed(Seed),
+        reset_state_(Tag, Seed, Tag)
+    ;   scenario_setting(Tag, Seed, Diff, _)
+    ->  reset_state_(Diff, Seed, Tag)
+    ;   default_seed(Seed),
+        reset_state_(normal, Seed, normal)
+    ).
+
+/* A plain start. uses the same fixed world as demo(win), so the route in the
+   report and in transcript.txt is reproducible without typing a scenario. */
+default_seed(Seed) :-
+    (   scenario_setting(win, S, _, _)
+    ->  Seed = S
+    ;   Seed = 20261206
+    ).
+
+reset_state_(Diff, Seed, Tag) :-
+    difficulty_setting(Diff, Cap, Start, Limit, Strikes),
+    set_random(seed(Seed)),
     retractall(here(_)),
     retractall(at(_, _)),
     retractall(inventory(_)),
@@ -124,18 +174,31 @@ reset_state :-
     retractall(turn_budget(_)),
     retractall(log(_)),
     retractall(planner_stat(_, _)),
+    retractall(strikes(_)),
+    retractall(difficulty(_)),
+    retractall(power_cap(_)),
+    retractall(strike_limit(_)),
+    retractall(turn_limit(_)),
+    retractall(scenario(_)),
 
+    assertz(difficulty(Diff)),
+    assertz(power_cap(Cap)),
+    assertz(strike_limit(Strikes)),
+    assertz(turn_limit(Limit)),
+    assertz(scenario(Tag)),
+    assertz(strikes(0)),
     assertz(here(l2)),
     assertz(inventory([lamp])),
     assertz(at(wrench, l3)),
     assertz(at(fuse, l4)),
     assertz(at(battery, l1)),
+    assertz(at(battery, l3)),
     assertz(av_at(w1, l1)),
     assertz(av_at(s1, l3)),
     assertz(av_mode(w1, patrol)),
     assertz(av_mode(s1, forage)),
     assertz(turns(1)),
-    assertz(energy(14)),
+    assertz(energy(Start)),
     assertz(score(0)),
     assertz(plan([])),
     assertz(plan_source(none)),
@@ -157,7 +220,6 @@ narrate(Text) :-
 
 blank_line :- writeln('').
 
-battery_text(E) :- format(atom(A), '~w/14', [E]), A.
 
 /* ------------------------------------------------------------------
    5.  The main loop
@@ -168,8 +230,42 @@ start :-
     instructions,
     map,
     look,
+    opening_note,
     dump_baseline_problem,
     game_loop.
+
+/* start(easy) / start(win) / ...: begin straight in a difficulty or in one
+   of the three demonstration scenarios. */
+start(Tag) :-
+    (   difficulty_setting(Tag, _, _, _, _)
+    ->  true
+    ;   scenario_setting(Tag, _, _, _)
+    ->  true
+    ;   fail
+    ),
+    !,
+    reset_state(Tag),
+    banner,
+    instructions,
+    map,
+    look,
+    opening_note,
+    dump_baseline_problem,
+    game_loop.
+start(Tag) :-
+    format("  start(~w): no such difficulty or scenario.~n", [Tag]),
+    writeln('  Try: start.   start(easy).   start(normal).   start(hard).'),
+    writeln('       start(win).   start(lose).   start(deadline).   start(recover).').
+
+opening_note :-
+    difficulty(D),
+    scenario(S),
+    strike_limit(N),
+    (   scenario_setting(S, _, _, Blurb)
+    ->  format("  Mode: ~w, scenario ~w (~w).  Setbacks allowed: ~w.~n",
+               [D, S, Blurb, N])
+    ;   format("  Mode: ~w.  Setbacks allowed: ~w.~n", [D, N])
+    ).
 
 banner :-
     blank_line,
@@ -193,6 +289,8 @@ instructions :-
     writeln('  take(Item).    pick an item up from this platform [turn, 1]'),
     writeln('  drop(Item).    put an item down here          [turn, 1]'),
     writeln('  use(battery).  burn a spare battery for +4 power [turn, 0]'),
+    writeln('  clear(A,B).    cut a weld off track A -> B   [turn, 2 power]'),
+    writeln('  challenge.     take the fuse back off a car   [turn, 2 power]'),
     writeln('  restore.       reconnect the substation (win)  [turn, 1]'),
     writeln('  wait.          let one turn pass               [turn, 0]'),
     writeln('  look.          describe this platform          [free]'),
@@ -201,12 +299,23 @@ instructions :-
     writeln('  inventory.     what you carry, and its weight  [free]'),
     writeln('  history.       replay the event log            [free]'),
     writeln('  seed(N).       fix the dice for a demo         [free]'),
+    writeln('  easy. / normal. / hard.  restart on that setting [free]'),
+    writeln('  demo(win).     restart the winning demo        [free]'),
+    writeln('  demo(lose).    restart the losing demo         [free]'),
+    writeln('  demo(deadline). restart the sit-still demo    [free]'),
+    writeln('  demo(recover). restore power despite a seizure [free]'),
     writeln('  quit.          abandon the shift               [free]'),
+    writeln('A seizure is survivable: you are towed to l1, the fuse is left on'),
+    writeln('the platform and four units of power are gone.  Lose the last'),
+    writeln('setback, or let the fuse leave the loop, and the run is over.'),
     writeln('Stations: l1 Central Junction, l2 Old Foundry, l3 Rolling Stock'),
     writeln('Depot, l4 Night Market, l5 Substation.  Tracks are one-way.'),
     blank_line.
 
 game_loop :-
+    catch(game_loop_, quit_request, true).
+
+game_loop_ :-
     (   game_over(_)
     ->  true
     ;   format("~n> "), flush_output,
@@ -214,7 +323,7 @@ game_loop :-
         (   Cmd == end_of_file
         ->  blank_line, writeln('Shift abandoned.'), blank_line
         ;   dispatch(Cmd),
-            game_loop
+            game_loop_
         )
     ).
 
@@ -226,8 +335,11 @@ read_command(Cmd) :-
 
 dispatch(Cmd) :-
     catch(dispatch_(Cmd), Err,
-          ( print_message(error, Err),
-            writeln('  The turn was not taken.') )).
+          ( Err == quit_request
+          ->  throw(quit_request)
+          ;   print_message(error, Err),
+              writeln('  The turn was not taken.')
+          )).
 
 dispatch_(help)       :- !, instructions.
 dispatch_(commands)   :- !, instructions.
@@ -236,11 +348,26 @@ dispatch_(look)       :- !, look.
 dispatch_(status)     :- !, status.
 dispatch_(inventory)  :- !, show_inventory.
 dispatch_(history)    :- !, history.
-dispatch_(quit)       :- !, quit_game.
+dispatch_(quit)       :- !, quit_game, throw(quit_request).
 dispatch_(halt)       :- !, quit_game.
 dispatch_(seed(N))    :- !,
     ( integer(N) -> set_random(seed(N)), writeln('  Dice fixed.')
     ; writeln('  seed(N): N must be an integer.') ).
+dispatch_(easy)       :- !, restart_into(easy).
+dispatch_(normal)     :- !, restart_into(normal).
+dispatch_(hard)       :- !, restart_into(hard).
+dispatch_(start(Tag)) :- !,
+    (   difficulty_setting(Tag, _, _, _, _)
+    ->  restart_into(Tag)
+    ;   scenario_setting(Tag, _, _, _)
+    ->  restart_into(Tag)
+    ;   format("  start(~w): no such difficulty or scenario.~n", [Tag])
+    ).
+dispatch_(demo(S))    :- !,
+    (   scenario_setting(S, _, _, _)
+    ->  restart_into(S)
+    ;   writeln('  demo(win), demo(lose), demo(deadline) or demo(recover).')
+    ).
 dispatch_(drive(S))   :- !, turn_action(drive(S)).
 dispatch_(go(S))      :- !, turn_action(drive(S)).
 dispatch_(S)          :- station(S), !, turn_action(drive(S)).
@@ -249,11 +376,21 @@ dispatch_(drop(I))    :- !, turn_action(drop(I)).
 dispatch_(restore)    :- !, turn_action(restore).
 dispatch_(wait)       :- !, turn_action(wait).
 dispatch_(use(I))     :- !, turn_action(use(I)).
+dispatch_(clear(A,B)) :- !, turn_action(clear(A,B)).
+dispatch_(challenge)  :- !, turn_action(challenge).
 dispatch_(invalid)    :- !,
     writeln('  I could not read that.  Try: help.').
 dispatch_(Cmd) :-
     format("  Unknown command: ~w~n", [Cmd]),
     writeln('  Try: help.').
+
+restart_into(Tag) :-
+    reset_state(Tag),
+    blank_line,
+    opening_note,
+    map,
+    look,
+    status_edge.
 
 quit_game :-
     blank_line,
@@ -347,7 +484,27 @@ do_action(drop(Item)) :-
         assertz(at(Item, Here)),
         spend(1),
         inventory_weight(Inv1, W),
-        format("  Dropped: ~w (~w kg).  Load ~w/~w kg.~n", [Name, Weight, W, 4])
+        capacity(Cap),
+        format("  Dropped: ~w (~w kg).  Load ~w/~w kg.~n", [Name, Weight, W, Cap])
+    ).
+
+/* The wrench can also burn a weld off a track: one turn, two units of
+   power.  This is the counter-play that keeps the Warden from being able to
+   shut the fuse run down for good. */
+do_action(clear(From, To)) :-
+    !,
+    here(Here),
+    (   Here \== From
+    ->  format("  You are at ~w, not at ~w.~n", [Here, From]), fail
+    ;   \+ sealed(From, To, _)
+    ->  format("  The track ~w -> ~w is not welded.~n", [From, To]), fail
+    ;   \+ ( inventory(I0), memberchk(wrench, I0) )
+    ->  writeln('  You need the insulated wrench to cut a weld.'), fail
+    ;   energy(E), E < 2
+    ->  writeln('  Not enough power to run the cutter.'), fail
+    ;   retract(sealed(From, To, _)),
+        spend(2),
+        note('You cut the weld off ~w -> ~w with the insulated wrench.', [From, To])
     ).
 
 do_action(restore) :-
@@ -374,9 +531,46 @@ do_action(use(Item)) :-
         retract(inventory(Inv)),
         assertz(inventory(Inv1)),
         retract(energy(E)),
-        E1 is min(14, E + 4),
+        power_cap(Cap),
+        E1 is min(Cap, E + 4),
         assertz(energy(E1)),
         note('You plug in the spare battery: power ~w -> ~w.', [E, E1])
+    ).
+
+/* If the Scavenger does get its hands on the fuse, the inspector can still
+   force it off the car - if he is standing next to it, has a spare two units
+   of traction power and room for the fuse.  The thief bolts afterwards. */
+do_action(challenge) :-
+    !,
+    here(H),
+    (   av_holds(V, fuse), av_at(V, H)
+    ->  true
+    ;   writeln('  No car here is holding the fuse.'), fail
+    ),
+    inventory(Inv0),
+    item(fuse, FW, _),
+    inventory_weight(Inv0, W0),
+    capacity(Cap),
+    W1 is W0 + FW,
+    (   W1 > Cap
+    ->  format("  You have no room for the fuse (~w/~w kg).  Drop something first.~n",
+               [W0, Cap]), fail
+    ;   energy(E0), E0 < 2
+    ->  writeln('  Not enough power to chase it down.'), fail
+    ;   retract(av_holds(V, fuse)),
+        retract(inventory(Inv0)),
+        assertz(inventory([fuse | Inv0])),
+        spend(2),
+        av_name(V, Name),
+        note('You ram ~w and wrench the fuse back out of its cradle.', [Name]),
+        (   findall(T, ( track(H, T), \+ sealed(H, T, _) ), Ts),
+            Ts \== []
+        ->  random_member(T1, Ts),
+            retract(av_at(V, H)),
+            assertz(av_at(V, T1)),
+            note('~w scuttles away to ~w.', [Name, T1])
+        ;   true
+        )
     ).
 
 do_action(wait) :-
@@ -499,7 +693,8 @@ battery_cache :-
     ->  true
     ;   assertz(flag(battery_cache)),
         retract(energy(E)),
-        E1 is min(14, E + 2),
+        power_cap(Cap),
+        E1 is min(Cap, E + 2),
         assertz(energy(E1)),
         note('A forgotten battery pack on the rail: +2 power (now ~w).', [E1])
     ).
@@ -598,7 +793,7 @@ w1_goal(hunt, caught(p1)).
 w1_goal(intercept, sealed(A, B)) :-
     player_next_link(A, B).
 
-s1_goal(forage, at(s1, l3)).
+s1_goal(forage, at(s1, F)) :- fuse_station(F).
 s1_goal(raid, 'has-fuse'(s1)).
 s1_goal(escape, escaped(s1)).
 
@@ -729,7 +924,7 @@ read_soln(Problem, Actions) :-
               A \== skip
             ),
             Actions0),
-    (   Actions0 == [] -> fail ; Actions = Actions0 ).
+    Actions = Actions0.
 
 /* --- a tiny s-expression reader for the planner's solution file ----- */
 sexp_term(String, Term) :-
@@ -863,8 +1058,14 @@ replan :-
     ->  spend_budget,
         update_modes,
         goal_candidates(Goals),
-        (   try_goals(Goals, Actions, Used)
-        ->  accept_plan(Used, Actions)
+        (   try_goals(Goals, Outcome)
+        ->  (   Outcome == holds
+            ->  note('Every adversary goal already holds; they hold position.', []),
+                set_plan([], planner)
+            ;   Outcome = actions(Actions, Used),
+                accept_plan(Used, Actions)
+            ),
+            true
         ;   note('The planner cannot solve any of the goals in this world; the adversaries improvise.', []),
             set_plan([], fallback),
             fail
@@ -884,8 +1085,14 @@ goal_candidates(Goals) :-
     ;   Goals = [and(G1, G2), G1, G2]
     ).
 
-try_goals([], _, _, _) :- fail.
-try_goals([Goal | Rest], Actions, Goal) :-
+/* try_goals(+Goals, -Outcome).  Outcome is either
+      actions(List, Goal) - the planner found work to do,
+      holds               - every goal was already true in the world,
+      none                - nothing to do (used internally),
+   and the call fails only when the planner could not be reached or could not
+   solve any of the goals at all. */
+try_goals([], none).
+try_goals([Goal | Rest], Outcome) :-
     next_problem_file(Problem),
     write_problem(Goal, Problem),
     get_time(T0),
@@ -894,14 +1101,15 @@ try_goals([Goal | Rest], Actions, Goal) :-
         Dt is T1 - T0,
         add_planning_time(Dt),
         (   Actions0 == []
-        ->  Actions = [],
-            note('The planner reports that ~w already holds.', [Goal])
-        ;   Actions = Actions0,
-            length(Actions, Len),
+        ->  note('The planner reports that ~w already holds; trying the next goal.', [Goal]),
+            try_goals(Rest, Outcome0),
+            (   Outcome0 == none -> Outcome = holds ; Outcome = Outcome0 )
+        ;   length(Actions0, Len),
             format("  [plan] ~w step(s), planned in ~2f s for ~w: ~w~n",
-                   [Len, Dt, Goal, Actions])
+                   [Len, Dt, Goal, Actions0]),
+            Outcome = actions(Actions0, Goal)
         )
-    ;   try_goals(Rest, Actions, Goal)
+    ;   try_goals(Rest, Outcome)
     ).
 
 add_planning_time(Dt) :-
@@ -933,21 +1141,29 @@ ensure_plan :-
    ------------------------------------------------------------------ */
 adversary_phase :-
     ensure_plan,
-    (   plan_source(planner), plan(P), P \== []
-    ->  execute_round(P, [], _, Rest),
-        (   Rest == stale
-        ->  note('A planned step is no longer legal; the plan is dropped.', []),
-            set_plan([], none),
-            (   budget_left
-            ->  ( replan -> true ; true )
-            ;   true
-            ),
-            (   plan_source(planner), plan(P2), P2 \== []
-            ->  execute_round(P2, [], _, Rest2),
-                set_plan_rest(Rest2)
-            ;   fallback_round
+    (   plan_source(planner)
+    ->  plan(P),
+        (   P == []
+        ->  note('Both adversaries are exactly where their plan wants them; they wait.', [])
+        ;   execute_round(P, [], _, Rest),
+            (   Rest == stale
+            ->  note('A planned step is no longer legal; the plan is dropped.', []),
+                set_plan([], none),
+                (   budget_left
+                ->  ( replan -> true ; true )
+                ;   true
+                ),
+                (   plan_source(planner)
+                ->  plan(P2),
+                    (   P2 == []
+                    ->  true
+                    ;   execute_round(P2, [], _, Rest2),
+                        set_plan_rest(Rest2)
+                    )
+                ;   fallback_round
+                )
+            ;   set_plan_rest(Rest)
             )
-        ;   set_plan_rest(Rest)
         )
     ;   fallback_round
     ).
@@ -986,7 +1202,8 @@ apply_action(seize(V, p1, S)) :-
     !,
     av_name(V, Name),
     note('~w seals the doors and seizes your car at ~w.', [Name, S]),
-    (   game_over(_) -> true ; assertz(game_over(caught)) ).
+    setback(S).
+
 
 apply_action(cut_off(V, A, B)) :-
     !,
@@ -1011,6 +1228,58 @@ apply_action(extract(V, X)) :-
     av_name(V, Name),
     note('~w leaves the loop at ~w with the fuse.  The line is lost.', [Name, X]),
     (   game_over(_) -> true ; assertz(game_over(fuse_lost)) ).
+
+/* Setbacks: the first few seizures cost the player the fuse, four units of
+   power and a tow back to the junction; the one after the last strike ends
+   the run.  This is what makes a couple of bad turns recoverable without
+   making the Warden toothless. */
+setback(S) :-
+    strikes(N0),
+    strike_limit(L),
+    N0 < L,
+    !,
+    N1 is N0 + 1,
+    retract(strikes(N0)),
+    assertz(strikes(N1)),
+    (   inventory(Inv), select(fuse, Inv, Inv1)
+    ->  retract(inventory(Inv)),
+        assertz(inventory(Inv1)),
+        assertz(at(fuse, S)),
+        note('The fuse is knocked loose and stays on the platform at ~w.', [S])
+    ;   note('They find nothing worth taking.', [])
+    ),
+    retract(here(_)),
+    assertz(here(l1)),
+    energy(E0),
+    E1 is max(0, E0 - 4),
+    retract(energy(E0)),
+    assertz(energy(E1)),
+    set_plan([], none),
+    Left is L - N1,
+    note('You are towed to l1 and let go with a warning.', []),
+    note('Setback ~w of ~w survived (~w left).  Power ~w -> ~w.',
+         [N1, L, Left, E0, E1]),
+    warden_moves_on(S).
+
+setback(_) :-
+    (   game_over(_) -> true ; assertz(game_over(caught)) ).
+
+/* After a seizure the Warden does not camp on the platform it just cleared:
+   it files the incident and rolls on, which is what gives the inspector a
+   real chance to come back for the fuse instead of losing the same two
+   strikes in two turns. */
+warden_moves_on(S) :-
+    av_at(w1, S),
+    fuse_station(F),
+    findall(S0, ( station(S0), S0 \== l1, S0 \== F ), Away),
+    Away \== [],
+    !,
+    random_member(Dest, Away),
+    retract(av_at(w1, S)),
+    assertz(av_at(w1, Dest)),
+    av_name(w1, WN),
+    note('~w files the incident and rolls off towards ~w.', [WN, Dest]).
+warden_moves_on(_).
 
 /* --- legality: an independent re-implementation of the PDDL
        preconditions, used to validate every planned step ------------- */
@@ -1148,9 +1417,9 @@ ending(deadline) :-
 
 compute_score(S) :-
     (   game_over(won)
-    ->  turns(T), energy(E), Limit = 20,
+    ->  turns(T), energy(E), turn_limit(Limit), strikes(St),
         Bonus is max(0, Limit - T) * 3,
-        S is 100 + E * 4 + Bonus
+        S is 100 + E * 4 + Bonus - St * 5
     ;   game_over(fuse_lost) -> S = 25
     ;   game_over(caught)    -> S = 15
     ;   S = 5
@@ -1307,7 +1576,8 @@ look :-
     ),
     inventory(Inv),
     inventory_weight(Inv, W),
-    format("  You carry ~w (~w/4 kg).~n", [Inv, W]).
+    capacity(Cap),
+    format("  You carry ~w (~w/~w kg).~n", [Inv, W, Cap]).
 
 status :- status_line, status_plan.
 
@@ -1323,8 +1593,11 @@ status_edge :-
     av_mode(w1, M1),
     av_mode(s1, M2),
     turn_limit(TL),
-    format("~n[Turn ~w/~w | power ~w/14 | load ~w/4 kg | at ~w | Warden ~w@~w | Scavenger ~w@~w]~n",
-           [T, TL, E, W, H, M1, W1, M2, S1]).
+    power_cap(Cap),
+    strikes(St),
+    strike_limit(SL),
+    format("~n[Turn ~w/~w | power ~w/~w | load ~w/~w kg | at ~w | Warden ~w@~w | Scavenger ~w@~w | setbacks ~w/~w]~n",
+           [T, TL, E, Cap, W, Cap, H, M1, W1, M2, S1, St, SL]).
 
 status_line :-
     (   game_over(R)
@@ -1351,7 +1624,8 @@ show_inventory :-
                  format("  ~w  ~w kg  (~w)~n", [Name, Wi, I])
                ))
     ),
-    format("  Total load ~w/4 kg.~n", [W]).
+    capacity(Cap),
+    format("  Total load ~w/~w kg.~n", [W, Cap]).
 
 history :-
     (   log(L), L \== []

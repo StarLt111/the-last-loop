@@ -1,0 +1,13 @@
+clear(l2,l3).
+drive(l3).
+take(wrench).
+clear(l3,l1).
+drive(l1).
+clear(l1,l4).
+drive(l4).
+drop(lamp).
+take(fuse).
+challenge.
+clear(l4,l5).
+drive(l5).
+restore.

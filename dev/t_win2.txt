@@ -1,0 +1,11 @@
+start(win).
+drive(l3).
+take(wrench).
+drive(l1).
+clear(l1,l4).
+drive(l4).
+drop(lamp).
+take(fuse).
+clear(l4,l5).
+drive(l5).
+restore.
