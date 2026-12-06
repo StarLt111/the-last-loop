@@ -25,7 +25,7 @@
 
 | 排名 | ID | 事项 | 影响哪一条评分 | 工时 | 依赖 |
 |---|---|---|---|---|---|
-| A1 | A1 | 对局可控性：`scenario/1` + `difficulty/1` | 保护 oral 的"演示赢/输各一局"；改善试玩观感 | 2.5 h | — |
+| **A1 ✅** | A1 | 对局可控性：`scenario_setting/4` + `difficulty_setting/5` + `setback/1` + `clear/2` + `challenge/0` | 保证固定必胜/必败可演示 | 已完成 | — |
 | A2 | A2 | 让 `extract` / `cut-off` 在正常对局中真被执行 | Plan Executions「是否都被用到」20 分 | 1.5 h | — |
 | A3 | A3 | 界面表现：ANSI 颜色（轻量）／Web 前端（完整） | (a) 30 分里的"界面表现" + "缺创意会扣分" | 1 h / 5 h | — |
 | A4 | A4 | `plunit` 回归测试 12 例 | 不直接得分，是 A5/A6 的安全网 | 2 h | — |

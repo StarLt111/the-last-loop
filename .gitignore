@@ -18,3 +18,5 @@ desktop.ini
 # local environment (not part of the project)
 vendor/
 swipl/
+dev/scan_game.pl
+dev/adversary_domain.pddl
