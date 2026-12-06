@@ -174,10 +174,11 @@ para(
  'game does not fail: it prints a note and the two cars fall back to reactive behaviour, so the '
  'adventure stays playable without any planner at all.')
 para(
- 'The game is started with  swipl -f lastloop.pl -g start  or, from the Prolog prompt, by '
- 'consulting the file and typing start. Calling reset_state/0 and then start. gives a clean '
+ 'The game is started with  swipl -f lastloop.pl -g start  (or ./run.sh) or, from the Prolog '
+ 'prompt, by consulting the file and typing start. Calling reset_state/0 and then start. gives a clean '
  'second game; start/0 itself always resets first, prints the command list and draws '
- 'the map. Commands are typed with a full stop, as in drive(l3). or take(fuse).; look, map, '
+ 'the map. Generated problems and the planner log go to $LASTLOOP_BUILD, so the checkout can '
+ 'be read-only. Commands are typed with a full stop, as in drive(l3). or take(fuse).; look, map, '
  'status, inventory, history, colour(on/off), seed(N), easy./normal./hard. and start(Tag) are '
  'free and do not '
  'consume a turn, while drive, take, drop, restore, clear(A,B), challenge and use(battery) do. '

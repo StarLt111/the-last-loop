@@ -51,6 +51,7 @@
 | A7 | 程序要能在不同电脑/系统上跑 | 无绝对路径；规划器后端按 `PATH`/环境变量/`vendor/` 多路探测；缺规划器时降级 | ✅（详见 G4） |
 | A8 | 用 pyperplan 或声明所用工具/版本/PDDL 版本 | pyperplan 2.1 + PDDL 1.2（STRIPS），报告第 2、4 节写明 | ✅ |
 | A9 | （非评分表要求，自加）规则可回归验证 | `tests/test_lastloop.pl` 24 个 `plunit` 用例 + `tests/test_domain_sync.pl` 12 个一致性用例；`swipl -q tests/run_tests.pl` 退出码非零即失败 | ✅ |
+| A11 | 换机器 / 只读目录也要能跑（评分表硬条款） | `LASTLOOP_BUILD` 把动态 problem、`.soln`、`planner.log` 全部挪出源码树；`run.sh`/`run.cmd` 默认指到 `<temp>/lastloop-build`；目录不可用时提示一次并退回 `build/` | ✅ |
 | A10 | 动作校验器与 PDDL 域不得各说各话 | `tests/pddl_domain.pl` 在测试时读 `adversary_domain.pddl`，每个世界枚举 130 个动作实例，断言 `legal/1 ⇔ 域前置条件`；五个世界（开局/玩家持保险丝/有焊点/Scavenger 持保险丝/对局结束） | ✅ |
 
 ---
@@ -152,7 +153,7 @@
 | G8 | —（1.1.0 已解决：`difficulty_setting/5` 提供三档容错，`normal` 允许 2 次失误） | — | 已关闭 | 见 `IMPROVEMENTS.md` A1 |
 | G9 | 无 GUI / Web 界面（只有 ASCII） | 计划书列为加分项，不做也不扣分 | P2 | 后续可用 SWI 的 `library(http/http_server)` 包一层 |
 | G10 | 无自动化测试框架，只有脚本化冒烟 | 回归靠人眼 | P2 | 把 `dev/` 下的输入脚本改写为 `plunit` 单元测试 |
-| G11 | `build/` 目录在运行时写入游戏目录 | 只读目录下会失败（`planner_log/2` 已 `catch` 兜底） | P2 | 增加 `LASTLOOP_BUILD` 环境变量指定可写目录 |
+| G11 ✅ | `build/` 目录在运行时写入游戏目录 | **已关闭（1.5.0）**：`LASTLOOP_BUILD` 可指定任意可写目录，`run.sh`/`run.cmd` 默认用临时目录 | — | 无 |
 | G12 | 未做学习组件（计划书允许不做） | — | — | 不做 |
 
 > 上述差距的**排期、工时、验收标准与降级路线**见 [`PLAN.md`](PLAN.md)（任务 T01–T12，里程碑 M1–M4）。

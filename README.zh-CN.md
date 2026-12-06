@@ -25,8 +25,11 @@
 ```bash
 pip install pyperplan                  # 或把 LASTLOOP_VENDOR 指向含 pyperplan/ 的目录
 export LASTLOOP_PYTHON=$(which python) # 只有规划器不在默认解释器里时才需要
-swipl -f lastloop.pl -g start
+./run.sh                               # 或者：swipl -f lastloop.pl -g start
 ```
+
+`run.sh`（POSIX）与 `run.cmd`（Windows）把 `LASTLOOP_BUILD` 指到临时目录，运行产物不落在
+源码树里。
 
 然后输入 `map.`、`look.`、`drive(l3).`、`take(wrench).`……
 
@@ -55,6 +58,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 | `docs/` | 使用文档、课程对照、改进计划 |
 | `dev/` | 开发脚本（录 transcript、生成报告、扫描种子） |
 | `tests/` | `plunit` 回归测试（`swipl -q tests/run_tests.pl`） |
+| `run.sh` / `run.cmd` | 启动脚本，运行产物放 `$LASTLOOP_BUILD` |
 | `tools/package_zip.py` | 生成 `JC4002-...` 提交用 zip |
 | `build/` | 运行时产物：动态 problem 与规划器日志（不入库） |
 

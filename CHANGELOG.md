@@ -12,6 +12,30 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-07
+
+### Added
+
+- `LASTLOOP_BUILD`: every run-time artefact (the generated problems, the pyperplan
+  `.soln` files, `planner.log`) can be redirected out of the checkout, so the game runs
+  from a read-only copy of the source tree. An unusable directory is reported once and
+  the game falls back to `build/` next to the game.
+- `run.sh` (POSIX) and `run.cmd` (Windows): start the game with `LASTLOOP_BUILD`
+  defaulting to `<temp>/lastloop-build`; extra arguments are forwarded to swipl.
+
+### Changed
+
+- `build_dir/1` is now the single place that decides where run-time files go, and
+  `planner_log/2` uses it instead of rebuilding the path by hand.
+
+### 中文
+
+- 新增 `LASTLOOP_BUILD`：运行时产物（动态 problem、`.soln`、`planner.log`）可以全部挪出源码
+  目录，游戏因此能从**只读**副本里运行；目录不可用时提示一次并退回游戏目录下的 `build/`。
+- 新增 `run.sh`（POSIX）与 `run.cmd`（Windows）：默认把 `LASTLOOP_BUILD` 指到
+  `<临时目录>/lastloop-build`，多余参数原样转给 swipl。
+- `build_dir/1` 成为唯一的路径决定点，`planner_log/2` 改为复用它。
+
 ## [1.4.0] — 2026-12-07
 
 ### Added

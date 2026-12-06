@@ -28,8 +28,11 @@ decides how many strikes you get.
 ```bash
 pip install pyperplan                  # or point LASTLOOP_VENDOR at a directory holding pyperplan/
 export LASTLOOP_PYTHON=$(which python) # only if the planner is not on the default interpreter
-swipl -f lastloop.pl -g start
+./run.sh                               # or: swipl -f lastloop.pl -g start
 ```
+
+`run.sh` (POSIX) and `run.cmd` (Windows) keep the run-time files out of the checkout by
+pointing `LASTLOOP_BUILD` at a directory under the temp area.
 
 Then type `map.`, `look.`, `drive(l3).`, `take(wrench).` …
 
@@ -59,6 +62,7 @@ Full instructions, command reference, demo scripts and troubleshooting:
 | `docs/` | usage guide, project/compliance notes, improvement plan |
 | `dev/` | development scripts (record the transcript, build the report, scan seeds) |
 | `tests/` | `plunit` regression tests (`swipl -q tests/run_tests.pl`) |
+| `run.sh` / `run.cmd` | start scripts; keep run-time files in `$LASTLOOP_BUILD` |
 | `tools/package_zip.py` | builds the `JC4002-...` submission zip |
 | `build/` | runtime output: generated problems and the planner log (not tracked) |
 

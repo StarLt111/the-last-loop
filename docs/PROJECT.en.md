@@ -35,6 +35,8 @@ Plus five files, all required (a missing file is 0 for the item): `game_name.pl`
 | `report.pdf` | root | 6 pages, 2998 words |
 
 Packaging: `python tools/package_zip.py --programme CS --group 1`.
+Portability: `LASTLOOP_BUILD` moves every run-time artefact out of the checkout (the generated problems, the pyperplan `.soln` files and `planner.log`), so the game runs from a read-only copy of the source tree; `run.sh` (POSIX) and `run.cmd` (Windows) default it to `<temp>/lastloop-build`. An unusable directory is reported once and the game falls back to `build/`.
+
 Regression tests: `swipl -q tests/run_tests.pl` (36 `plunit` cases - 24 for the rules, 12 that hold `legal/1` against the PDDL preconditions of every action instance in five worlds; non-zero exit on failure).
 
 ## 3. Compliance, item by item
@@ -99,7 +101,7 @@ Priority: P0 affects the mark, P1 affects the viva or maintenance, P2 is optiona
 | G8 | — (closed in 1.1.0: `difficulty_setting/5` gives three tolerance tiers, `normal` allows two seizures) | closed | see `IMPROVEMENTS.en.md` A1 |
 | G9 | text-only interface (a web UI is bonus work) | P2 | `library(http/http_server)` on top of the same KB |
 | G10 | no automated tests, only scripted smokes | P2 | rewrite `dev/` inputs as `plunit` tests |
-| G11 | `build/` is written inside the game directory | P2 | add `LASTLOOP_BUILD` for a writable directory |
+| G11 ✅ | `build/` is written inside the game directory | **closed in 1.5.0**: `LASTLOOP_BUILD` redirects it; `run.sh`/`run.cmd` default to the temp area | | none |
 | G12 | no learning component (not required) | — | not planned |
 
 ## 5. Self-assessment

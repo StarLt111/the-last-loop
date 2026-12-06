@@ -167,6 +167,7 @@ reset_state_(Diff, Seed, Tag) :-
     retractall(sealed(_, _, _)),
     retractall(turns(_)),
     retractall(energy(_)),
+    retractall(build_warned),
     retractall(score(_)),
     retractall(game_over(_)),
     retractall(flag(_)),
@@ -716,10 +717,38 @@ game_dir(Dir) :-
     ;   Dir = '.'
     ).
 
+/* LASTLOOP_BUILD moves every runtime artefact (generated problems, the planner
+   log) out of the source tree, so the game can run from a read-only checkout. */
 build_dir(Dir) :-
-    game_dir(G),
-    directory_file_path(G, build, Dir),
-    catch(make_directory_path(Dir), _, true).
+    build_candidate(Preferred),
+    (   writable_directory(Preferred)
+    ->  Dir = Preferred
+    ;   game_dir(G),
+        directory_file_path(G, build, Dir),
+        catch(make_directory_path(Dir), _, true),
+        (   build_warned
+        ->  true
+        ;   assertz(build_warned),
+            note('Cannot write run-time files to ~w; using ~w instead.~n',
+                 [Preferred, Dir])
+        )
+    ).
+
+build_candidate(Dir) :-
+    (   getenv('LASTLOOP_BUILD', Override),
+        Override \== ''
+    ->  Dir = Override
+    ;   game_dir(G),
+        directory_file_path(G, build, Dir)
+    ).
+
+:- dynamic build_warned/0.
+
+writable_directory(Dir) :-
+    catch(make_directory_path(Dir), _, fail),
+    exists_directory(Dir),
+    directory_file_path(Dir, '.lastloop-write-test', Probe),
+    catch(( open(Probe, write, S), close(S), delete_file(Probe) ), _, fail).
 
 domain_file(File) :-
     game_dir(G),
@@ -887,9 +916,7 @@ call_planner(Spec, Domain, Problem, Actions) :-
 
 /* candidate failures are not shown to the player, they go to build/planner.log */
 planner_log(Spec, Err) :-
-    catch(( game_dir(G),
-            directory_file_path(G, build, B),
-            (   exists_directory(B) -> true ; make_directory(B) ),
+    catch(( build_dir(B),
             directory_file_path(B, 'planner.log', Log),
             setup_call_cleanup(open(Log, append, S),
                                format(S, "~w: ~w~n", [Spec, Err]),

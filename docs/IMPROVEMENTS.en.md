@@ -20,7 +20,7 @@ Ranking rule: *lost marks × certainty ÷ hours*.
 | **A4 ✅** | `plunit` suite, 24 cases | regression safety before the viva | done in 1.3.0 |
 | **A5 ✅** | `legal/1` vs the PDDL preconditions, instance by instance (12 cases) | removes the "two copies of the rules" weakness the report itself admits | done in 1.4.0 |
 | A5 | one source of truth for the rules | `legal/1` and the PDDL preconditions can drift | 1 |
-| A6 | `LASTLOOP_BUILD` + `run.sh` | the game must run from a read-only or foreign directory | 0.7 |
+| **A6 ✅** | `LASTLOOP_BUILD` + `run.sh` | the game must run from a read-only or foreign directory | done in 1.5.0 |
 | A7 | randomise the adversary decisions a little | replay value, and "uncertainty in the adversaries" | 1.5 |
 
 ## Stage B — the documents (≈ 2.5 h)

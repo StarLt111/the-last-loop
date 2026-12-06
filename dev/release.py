@@ -78,6 +78,29 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_150 = """## The Last Loop 1.5.0 / 末班环线 1.5.0
+
+### The game no longer writes into its own source tree / 不再往源码树里写东西
+
+* `LASTLOOP_BUILD` redirects every run-time artefact - the generated
+  `problem_N.pddl`, the `.soln` files pyperplan leaves behind, and `planner.log` -
+  so the game runs from a read-only copy of the checkout (a CD, a read-only
+  container image, a `chmod -R a-w` copy).
+* If the directory cannot be created the game says so once and falls back to
+  `build/` next to the game instead of failing.
+* `run.sh` (POSIX) and `run.cmd` (Windows) start the game with
+  `LASTLOOP_BUILD` defaulting to `<temp>/lastloop-build`; arguments are forwarded
+  to swipl. The POSIX script converts the path with `cygpath` when it is present,
+  so `swipl.exe` gets a path it understands.
+
+* `LASTLOOP_BUILD` 可以把运行时产物（动态生成的问题文件、pyperplan 留下的 `.soln`、
+  `planner.log`）全部指到源码树之外，游戏因此能从只读副本里运行。
+* 目录不可用时提示一次并退回游戏目录下的 `build/`，不会让游戏崩掉。
+* `run.sh`（POSIX）与 `run.cmd`（Windows）默认把 `LASTLOOP_BUILD` 指到
+  `<临时目录>/lastloop-build`，多余参数转给 swipl；POSIX 脚本在有 `cygpath` 时会把路径转成
+  Windows 原生形式。
+"""
+
 NOTES_140 = """## The Last Loop 1.4.0 / 末班环线 1.4.0
 
 ### Rules and domain can no longer drift apart / 规则与域不再各说各话
@@ -176,6 +199,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.5.0', '1.5.0 - run-time files leave the checkout / 运行产物离开源码树', NOTES_150, tk)
     create('v1.4.0', '1.4.0 - the rules and the domain agree / 规则与域互相校验', NOTES_140, tk)
     create('v1.3.0', '1.3.0 - a regression suite for the rules / 规则回归测试', NOTES_130, tk)
     create('v1.2.0', '1.2.0 - a painted interface / 界面着色', NOTES_120, tk)

@@ -117,6 +117,20 @@ export LASTLOOP_PYTHON=D:/conda_envs/py312/python.exe
 ?- reset_state, start.
 ```
 
+### 把运行产物放到别处（只读目录也能跑）
+
+`swipl -f lastloop.pl -g start` 会在游戏目录里写两样东西：动态生成的
+`build/problem_N.pddl`（以及 pyperplan 留下的 `.soln`）和 `build/planner.log`。
+设置 `LASTLOOP_BUILD` 就能把它们挪走，于是游戏也可以从一份**只读**的源码副本里运行：
+
+```bash
+LASTLOOP_BUILD=/tmp/lastloop swipl -f lastloop.pl -g start
+```
+
+`./run.sh`（POSIX）与 `run.cmd`（Windows）就是替你做了这件事，默认放在
+`<临时目录>/lastloop-build`，命令行参数会原样转给 swipl。若目标目录建不出来，游戏会
+提示一次并退回游戏目录下的 `build/`。
+
 ---
 
 ## 4. 界面导读

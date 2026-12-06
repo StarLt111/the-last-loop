@@ -66,6 +66,22 @@ true.
   random event (a few points of score).
 - `quit.` leaves the loop.
 
+### Running without writing into the checkout
+
+`swipl -f lastloop.pl -g start` writes two things next to the game: the generated
+problem files (`build/problem_N.pddl` plus the `.soln` pyperplan leaves behind) and
+`build/planner.log`. Point `LASTLOOP_BUILD` somewhere else and they go there instead, so
+the game also runs from a read-only copy of the source tree:
+
+```bash
+LASTLOOP_BUILD=/tmp/lastloop swipl -f lastloop.pl -g start
+```
+
+`./run.sh` (POSIX) and `run.cmd` (Windows) do exactly that, with a default of
+`<temp>/lastloop-build`; anything you pass on the command line is forwarded to swipl.
+If the directory cannot be created the game says so once and falls back to `build/`
+next to the game.
+
 ## 4. Reading the screen
 
 ```
