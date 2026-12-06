@@ -1,6 +1,12 @@
 # JC4002 交付物对照评分表复核
+**语言 / Language:** 中文 · [English](ASSESSMENT.en.md)
+
 
 > 状态：A1（对局可控性/容错）已于 2026-12-07 完成，本表结论需在 A 阶段全部完成后重跑一次再定稿。
+>
+> 1.1.0 已关闭的问题：报告 §4.6 引用了 transcript 里并不存在的计划（已改写）；`extract` 无可复现路径
+> （`start(lose)` 现在稳定复现）；报告词数已顶到 2998。仍未处理：PDDL 版本声明、分工说明、oral 准备。
+> 英文版：[ASSESSMENT.en.md](ASSESSMENT.en.md)。
 
 ## 1. 评分表怎么算分
 

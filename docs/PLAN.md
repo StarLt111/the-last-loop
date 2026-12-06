@@ -1,4 +1,6 @@
 # 改进计划表 · The Last Loop
+**语言 / Language:** 中文 · [English](PLAN.en.md)
+
 
 > 依据：[`PROJECT.md`](PROJECT.md) 第 6 节的差距清单 G1–G12 与第 4 节的自评。
 > 排序原则：**先堵失分点（P0）→ 再补健壮性与答辩材料（P1）→ 最后做加分项（P2）**。

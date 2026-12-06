@@ -1,0 +1,114 @@
+# Project Notes — The Last Loop
+
+**Language / 语言:** English · [中文](PROJECT.md)
+
+How this submission maps onto the JC4002 group assessment, what is done, what is missing,
+and what changed. Both language editions are edited by hand and kept in step; the Chinese
+edition carries the longer prose.
+
+---
+
+## 1. What the brief asks for
+
+`JC4002_2026-2027_Assessment.pdf`, four pages, 25 % of the module:
+
+| Item | Marks | What it wants |
+|---|---|---|
+| (a) Prolog and KB | 30 | dynamic facts managed correctly; win *and* lose rules; a real inventory (lists); randomness/uncertainty in the adversaries, the world or the game; arithmetic over the KB; a decent interface (drawn map, location info, web UI) |
+| (b)(a) Plan executions | 20 | how many PDDL actions, are they all used, action validation of the plan against the world, handling of illegal actions and of "no solution" |
+| (b)(b) Plan dynamics | 20 | adversaries evolving their plan to make the player lose, multiple distinct adversaries, adversaries collaborating through the generated plan |
+| (c) Transcript | 5 | a real run of the program, winning |
+| (d) Report | 10 | ≤ 3000 words, justified, no abstract, numbered sections, at least one figure/table, ACM references |
+| (e) Oral | 15 | 10 minutes, random slot, demonstrate a winning **and** a losing run |
+
+Plus five files, all required (a missing file is 0 for the item): `game_name.pl`,
+`adversary_domain.pddl`, `adversary_problem.pddl`, `transcript.txt`, `report.pdf`.
+
+## 2. Deliverables
+
+| File | Where | State |
+|---|---|---|
+| `lastloop.pl` | repository root | entry point `start/0`, prints the command list, draws the map |
+| `adversary_domain.pddl` | root | typed STRIPS, 5 actions |
+| `adversary_problem.pddl` | root | baseline, dumped by `start/0` |
+| `transcript.txt` | root | winning run, 10 turns, 198 points |
+| `report.pdf` | root | 6 pages, 2998 words |
+
+Packaging: `python tools/package_zip.py --programme CS --group 1`.
+
+## 3. Compliance, item by item
+
+### (a) Prolog and KB — 30 marks
+
+| Requirement | Where | How |
+|---|---|---|
+| dynamic facts | whole file | 24 dynamic predicates asserted/retracted during play; `reset_state/0` retracts all of them and re-asserts the initial world |
+| win and lose rules | `finish_game/0`, `ending/1` | one win (`restore` at l5 with fuse + wrench) and three losses (caught, fuse stolen and extracted, deadline); each sets `game_over/1` at most once |
+| inventory as lists | `take/1`, `drop/1`, `challenge` | `inventory/1` holds a list of atoms, `select/3` removes the middle element, `inventory_weight/2` folds with `foldl/4` and compares against `capacity/1` |
+| arithmetic | `compute_score/1`, `setback/1`, cost table | power spent per action, score from power and turns minus strikes, weight sums |
+| randomness | `random_event/0`, `warden_target/1` | three weighted events per turn (weld, debris, battery) plus random patrol targets, all driven by `set_rand`/`seed/1` |
+| interface | `map/0`, `look/0`, `status_edge/0`, `history/0` | the map is *drawn* on a 15×50 canvas with `edge_cells/4` + `place_label/5`, not hardcoded |
+
+### (b)(a) Plan executions — 20 marks
+
+- Five actions, all reachable: `cruise` (movement), `cut-off` (the Warden welds a link),
+  `seize` (the Warden catches the player), `pounce` (the Scavenger takes the fuse),
+  `extract` (the Scavenger leaves the loop with it). The transcript executes `cruise`,
+  `cut-off`, `pounce`; the losing demonstrations execute `seize` and `extract`.
+- Validation: `legal/1` re-implements every precondition in Prolog and is checked before
+  each step; an illegal step abandons the round and forces a replan.
+- No solution: `goal_candidates/1` tries the joint goal, then each adversary's goal alone,
+  then a reactive fallback; the replan budget prevents pathological worlds.
+
+### (b)(b) Plan dynamics — 20 marks
+
+- `update_modes/0` is a state machine: patrol/forage → hunt/raid → intercept/escape.
+- Two adversaries with different capabilities, planned in **one** problem, so the planner
+  produces interleaved, mutually dependent plans (see the report, §4.6).
+- Plans are re-planned when the world stops matching them (`plan_valid/0`).
+
+### (c) Transcript — 5 marks
+
+`transcript.txt` is a real session with the commands typed and the responses, including
+the map, the status line, the planner decisions and the win.
+
+### (d) Report — 10 marks
+
+6 pages, 2998 words, justified text, no abstract, numbered sections, one figure (the map)
+and two tables (actions, runs), ACM-style references.
+
+### (e) Oral — 15 marks
+
+Not yet prepared; see `PLAN.md`, task T04.
+
+## 4. Gaps (honest list)
+
+Priority: P0 affects the mark, P1 affects the viva or maintenance, P2 is optional.
+
+| Id | Gap | Priority | Plan |
+|---|---|---|---|
+| G1 | the zip name and the programme/group number are placeholders | P0 | re-package with `python tools/package_zip.py --programme AI --group 7` before submitting |
+| G2 | a solo submission of a four-person brief; the report has no division of work | P0 | either add a division table or explain it at the viva |
+| G3 | the report is 2998 words, **2** under the 3000 limit | P0 | every addition has to delete the same number of words; re-run `dev/make_report.py` to check |
+| G4 | the `vendor/` route depends on this machine's layout; a marker without pyperplan gets the planner-free mode | P1 | the guide says `pip install pyperplan`; ship `vendor/pyperplan` beside the zip |
+| G5 | the PDDL preconditions and the Prolog `legal/1` are two descriptions of one rule | P1 | generate `legal/1` from the domain, or let the interpreter be the single judge |
+| G6 | no oral material at all (15 marks) | P0 | 10-minute outline: motivation 1 min → architecture 2 → live win 3 → live loss 1.5 → planner/evolution 2 → Q&A |
+| G7 | `extract` only appears in the losing runs | P1 | since 1.1.0 `start(lose)` reproduces it; demonstrate one losing run at the viva |
+| G8 | — (closed in 1.1.0: `difficulty_setting/5` gives three tolerance tiers, `normal` allows two seizures) | closed | see `IMPROVEMENTS.en.md` A1 |
+| G9 | text-only interface (a web UI is bonus work) | P2 | `library(http/http_server)` on top of the same KB |
+| G10 | no automated tests, only scripted smokes | P2 | rewrite `dev/` inputs as `plunit` tests |
+| G11 | `build/` is written inside the game directory | P2 | add `LASTLOOP_BUILD` for a writable directory |
+| G12 | no learning component (not required) | — | not planned |
+
+## 5. Self-assessment
+
+See [`ASSESSMENT.en.md`](ASSESSMENT.en.md) for the item-by-item review against the brief
+(estimated 70–76 of 100 as it stands, 81–89 once the oral is prepared and the material
+gaps are closed).
+
+## 6. Change log of this document
+
+| Date | Change |
+|---|---|
+| 2026-12-06 | first version, after the game could be played end to end |
+| 2026-12-07 | 1.1.0: difficulty tiers, four fixed demonstrations, `clear/2`, `challenge`, survivable seizures |

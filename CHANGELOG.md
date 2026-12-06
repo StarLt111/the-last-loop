@@ -1,0 +1,118 @@
+# Changelog / 更新日志
+
+All notable changes to this project. Format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+本文件记录所有重要改动，格式遵循 Keep a Changelog，版本号遵循语义化版本。
+
+**语言 / Language:** English first, then 中文 in each release.
+
+---
+
+## [Unreleased]
+
+Nothing yet. / 暂无。
+
+## [1.1.0] — 2026-12-07
+
+### Added
+
+- **Difficulty tiers** (`difficulty_setting/5`): `easy` 32 power / 30 turns / 3 strikes,
+  `normal` 28 / 24 / 2, `hard` 16 / 20 / 0. Switch at run time with `easy.`, `normal.`,
+  `hard.`
+- **Four fixed demonstrations** (`scenario_setting/4`): `win` (seed 9, 198 points),
+  `lose` (seed 2, the Scavenger extracts the fuse), `recover` (seed 12, survive a seizure
+  and still win, 166 points), `deadline` (seed 6, 24 turns of waiting). `start.` opens the
+  `win` world, so the route printed in the README and the report wins out of the box.
+- **Seizures are survivable** (`setback/1`): the fuse drops where it was taken, the car is
+  towed to l1, four units of power are gone and one strike is recorded; the run ends only
+  when the strikes run out. `warden_moves_on/1` keeps the Warden from camping on the spot.
+- **`clear(From,To)`**: cut a weld with the insulated wrench (1 turn, 2 power). Without it
+  a welded main line could trap the player for good.
+- **`challenge`**: take the fuse back from a car standing on the same platform (1 turn,
+  2 power) and send that car away. Without it a Scavenger that camps on the fuse station
+  made the game unwinnable.
+- `start(Tag)` / `demo(Tag)` let a demonstration be replayed from inside a running game.
+- `CHANGELOG.md`, English editions of the working documents (`docs/*.en.md`).
+
+### Changed
+
+- `quit.` now leaves the game loop instead of continuing to read commands.
+- Power cap, turn limit, carry capacity and the score formula are parameterised; the
+  constants 14 / 20 / 4 / "140 points" no longer appear in the code.
+- `transcript.txt` regenerated from the new winning run: it now really executes `cut-off`
+  (twice, with expiry turns shown), `pounce`, `clear` and `challenge`.
+- `report.pdf` updated to the new rules (2998 words).
+
+### Fixed
+
+- A goal that already holds produced an empty `.soln` and was reported as "the planner
+  cannot solve any of the goals"; it is now treated as *hold position*.
+- `status_edge/0` printed the hardcoded load limit instead of the real capacity.
+- The planner error path no longer floods the screen; details go to `build/planner.log`.
+
+## [1.0.0] — 2026-12-06
+
+### Added
+
+- The game itself: five-station one-way loop, dynamic fact store, list inventory with a
+  4 kg limit, turn economy, ASCII map, event log, win plus three losses, scoring.
+- Typed STRIPS domain with five actions (`cruise`, `cut-off`, `seize`, `pounce`,
+  `extract`) and a dynamic problem generator.
+- Planner bridge (`process_create/3` + timeout + cache), plan executor with per-step
+  legality checks, staleness detection with a replan budget, backup goals, and a reactive
+  BFS fallback when no planner is available.
+- Course report (6 pages), transcript, submission packaging script.
+
+---
+
+## 中文
+
+## [未发布]
+
+暂无。
+
+## [1.1.0] — 2026-12-07
+
+### 新增
+
+- **难度档**（`difficulty_setting/5`）：`easy` 32 电 / 30 回合 / 3 次失误，`normal`
+  28 / 24 / 2，`hard` 16 / 20 / 0。游戏中用 `easy.` `normal.` `hard.` 随时切换。
+- **四套固定演示**（`scenario_setting/4`）：`win`（种子 9，198 分）、`lose`（种子 2，
+  Scavenger 把保险丝带离环线）、`recover`（种子 12，被抢一次仍通关，166 分）、
+  `deadline`（种子 6，原地等到 24 回合）。`start.` 默认就是 `win` 的世界，所以 README
+  和报告里印的路线开箱即赢。
+- **被抓不再立即结束**（`setback/1`）：保险丝掉回被夺的站台、车被拖回 l1、扣 4 电、
+  记一次失误；失误额度用完才判负。`warden_moves_on/1` 让 Warden 不会蹲在原地。
+- **`clear(From,To)`**：用绝缘扳手切开焊点（1 回合、2 电）。没有它，被焊死的主干道会把
+  玩家永久困住。
+- **`challenge`**：同站有车拿着保险丝时抢回来并把它赶走（1 回合、2 电）。没有它，
+  常驻保险丝站的 Scavenger 会让游戏根本不可能赢。
+- `start(Tag)` / `demo(Tag)`：对局中直接切到某个演示。
+- `CHANGELOG.md` 与各工作文档的英文版（`docs/*.en.md`）。
+
+### 变更
+
+- `quit.` 现在真正退出游戏循环，不再继续读命令。
+- 电量上限、回合上限、载重、计分公式全部参数化，代码里不再出现 14 / 20 / 4 / "140 分"。
+- `transcript.txt` 用新的胜利局重录：真实执行了 `cut-off`（两次，带到期回合）、
+  `pounce`、`clear` 与 `challenge`。
+- `report.pdf` 同步到新规则（2998 词）。
+
+### 修复
+
+- 目标已成立时 pyperplan 写空 `.soln`，被误判为"规划器无解"；现在按"原地不动"处理。
+- `status_edge/0` 打印的是硬编码载重上限而非真实容量。
+- 规划器报错不再刷屏，细节写入 `build/planner.log`。
+
+## [1.0.0] — 2026-12-06
+
+### 新增
+
+- 游戏本体：五站单向环线、动态事实库、带 4 kg 上限的列表库存、回合经济、ASCII 地图、
+  事件日志、一个胜利条件与三个失败条件、计分。
+- 带类型的 STRIPS 域（`cruise` `cut-off` `seize` `pounce` `extract`）与动态 problem 生成。
+- 规划器桥接（`process_create/3` + 超时 + 缓存）、逐动作合法性校验的执行器、过时检测与
+  重规划预算、备份目标，以及没有规划器时的 BFS 反应式兜底。
+- 课程报告（6 页）、transcript、提交打包脚本。

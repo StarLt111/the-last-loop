@@ -1,0 +1,213 @@
+# The Last Loop — User Guide (English)
+
+**Language / 语言:** English · [中文](USAGE.md)
+
+Everything needed to install, run, demonstrate and debug the game.
+
+---
+
+## 1. Requirements
+
+| Item | Version | Notes |
+|---|---|---|
+| SWI-Prolog | 9.2.x (tested 9.2.9, x64) | `swipl` on the PATH |
+| Python | 3.10+ (tested 3.12) | only for the planner |
+| pyperplan | 2.1 | STRIPS planner, run as a subprocess |
+
+Nothing else is required. The game degrades gracefully: with no planner it prints one note
+and the two cars switch to reactive breadth-first behaviour, so the adventure stays
+playable.
+
+## 2. Making sure the game finds the planner
+
+The game looks for the interpreter in this order:
+
+1. `pyperplan` as an executable on the PATH;
+2. `LASTLOOP_PYTHON`;
+3. `PYTHON`;
+4. `python` on the PATH;
+5. `py`.
+
+The pyperplan package is found as `LASTLOOP_VENDOR`, or else a `vendor/` directory beside
+the game directory or up to three levels above it.
+
+```bash
+# A: pyperplan installed in the default interpreter
+pip install pyperplan
+
+# B: a vendor directory (what the repository layout assumes)
+export LASTLOOP_VENDOR=/path/to/vendor      # contains pyperplan/
+
+# C: a specific interpreter
+export LASTLOOP_PYTHON=/usr/bin/python3
+```
+
+The first call prints `[planner] python(...)` once, which tells you which backend was
+cached for the rest of the run.
+
+## 3. Starting and restarting
+
+```bash
+swipl -f lastloop.pl -g start      # straight into the game
+```
+
+```
+?- [lastloop].
+true.
+?- start.
+```
+
+- `start.` always resets first: command list, map, opening description.
+- `start(win).` `start(lose).` `start(recover).` `start(deadline).` open a fixed
+  demonstration; `start(easy).` and friends open a difficulty.
+- `reset_state.` gives a clean second game without printing the banner again.
+- `quit.` leaves the loop.
+
+## 4. Reading the screen
+
+```
+[12] @                -[14]
+ |  ---            ---  |
+ |     ---      ---     |
+ |        -[11] W       |
+ |     ---      ---     |
+ |  ---            ---  |
+[13]  S              -[15]
+```
+
+| Symbol | Meaning |
+|---|---|
+| `@` | you |
+| `W` | the Warden |
+| `S` | the Scavenger |
+| `x` | a welded (closed) track |
+| `[l1]` … | station: Central Junction, Old Foundry, Depot, Night Market, Substation |
+
+Tracks run `l1→l2→l3→l1` and `l1→l4→l5→l1`, one way only.
+
+The status line under every turn:
+
+```
+[Turn 4/24 | power 20/28 | load 3/4 kg | at l4 | Warden hunt@l1 | Scavenger raid@l3 | setbacks 0/2]
+```
+
+## 5. Commands
+
+Every command ends with a full stop. Case does not matter.
+
+| Command | Effect | Turn? | Power |
+|---|---|---|---|
+| `drive(l3).` | move one station (also `go(l3).` or just `l3.`) | yes | 2 |
+| `take(wrench).` | pick an item up (refused if it does not fit) | yes | 1 |
+| `drop(lamp).` | put an item down | yes | 1 |
+| `clear(l1,l4).` | cut a weld with the wrench, standing at the start station | yes | 2 |
+| `challenge.` | take the fuse back from a car on this platform | yes | 2 |
+| `restore.` | seat the fuse at l5 (**the winning move**) | yes | 1 |
+| `wait.` | pass a turn (the adversaries still move) | yes | 0 |
+| `use(battery).` | spend a spare battery, +4 power | yes | 0 |
+| `look.` `map.` `status.` `inventory.` `history.` | describe, redraw, report, list, replay | no | 0 |
+| `seed(42).` | set the random seed | no | 0 |
+| `easy.` `normal.` `hard.` | change difficulty and restart | no | — |
+| `start(Tag).` `demo(Tag).` | replay a demonstration | no | — |
+| `help.` / `commands.` | print the command list again | no | 0 |
+| `quit.` | leave the loop | no | — |
+
+## 6. Rules
+
+- Carry limit **4 kg**: fuse 2, wrench 2, hand lamp 1, battery 1.
+- Power and turn limits depend on the difficulty:
+
+| Difficulty | Power cap | Starting power | Turn limit | Strikes allowed |
+|---|---|---|---|---|
+| `easy` | 32 | 32 | 30 | 3 |
+| `normal` (default) | 28 | 28 | 24 | 2 |
+| `hard` | 16 | 16 | 20 | 0 |
+
+- A seizure is a **setback**, not an ending: the fuse drops where it was taken, you are
+  towed to l1, you lose 4 power and one strike. The run ends when the strikes are gone.
+- Running out of power is not an instant loss either — a car with no power can still
+  `wait.` but cannot drive, so the clock usually gets you first.
+- You win by `restore.` at l5 holding the fuse **and** the wrench.
+
+## 7. Demonstrations (fixed, repeatable)
+
+| Demo | Command | Outcome |
+|---|---|---|
+| clean win | `start(win).` | 10 turns, 198 points |
+| loss by theft | `start(lose).` | take the fuse and stand still; the Scavenger pounces and `extract`s at l5 (25) |
+| win after a mistake | `start(recover).` | one seizure survived, 11 turns, 166 points |
+| loss by deadline | `start(deadline).` | `wait.` 24 times (5) |
+
+The winning route, reproducible from a plain `start.`:
+
+```
+clear(l2,l3). drive(l3). take(wrench). clear(l3,l1). drive(l1). clear(l1,l4).
+drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
+```
+
+Why it works: the Warden welds the main line in the first turns, so the wrench has to be
+collected first and used as a crowbar; the Scavenger camps on the fuse platform, so the
+fuse must be taken and immediately won back with `challenge`; the hand lamp has to be
+dropped before the fuse so that wrench + fuse fit in the 4 kg car.
+
+## 8. Tuning
+
+| What | Where |
+|---|---|
+| difficulty values | `difficulty_setting/5` |
+| demonstration seeds | `scenario_setting/4` |
+| prices | `cost/2` |
+| item weights | `item/2`, `capacity/1` |
+| random events | `random_event/0` |
+| turn limit / power cap | read from `turn_limit/1`, `power_cap/1` |
+| planner timeout | `call_planner/4`, `call_with_time_limit/2` |
+| replan budget | `turn_budget/1` |
+
+## 9. Talking about the planner (for the viva)
+
+- The planner is a **subprocess**, not a library: `process_create/3` + `process_wait/2`,
+  wrapped in a timeout and a `catch/3`. A missing interpreter, a crash or a timeout all
+  degrade to a failed plan instead of an exception.
+- The problem file is **generated from the live state** every time the world changes
+  (`write_problem/2`), into a fresh file, and the stale `.soln` is deleted first.
+- The planner's answer is **not trusted**: every step is checked with `legal/1` against
+  the real world before it is applied; an illegal step abandons the plan and forces a
+  replan.
+- Plans are kept while they are still believable (`plan_valid/0`) and dropped when they
+  are not; there is a budget of two replans per turn, after which the game falls back to
+  reactive BFS so that it can never stall.
+
+## 10. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `The planner cannot solve any of the goals…` every turn | planner not found | check `[planner] …` line, set `LASTLOOP_PYTHON` / `LASTLOOP_VENDOR` |
+| `Unknown procedure: drive/1` | missing full stop, or Prolog read the term as a goal | type `drive(l3).` inside the `> ` prompt |
+| game ends immediately after `restore.` | no wrench, or you are not at l5 | `inventory.`, `look.` |
+| `That is too much to carry.` | 4 kg limit | `drop(lamp).` first |
+| nothing happens on `clear(…)` | that track is not welded, or you are not at the start station | `map.`, `look.` |
+| the game feels impossible | the main line is welded and you skipped the wrench | restart, or `clear(…)` back |
+
+## 11. Files
+
+```
+lastloop.pl              the game
+adversary_domain.pddl    the STRIPS domain (five actions)
+adversary_problem.pddl   baseline problem, dumped at start-up
+transcript.txt           a real winning session
+report.pdf / .docx       the course report
+docs/                    this guide, project notes, improvement plan
+dev/                     development scripts
+tools/package_zip.py     builds the submission zip
+build/                   runtime output (generated problems, planner log)
+```
+
+## 12. Moving to another machine (5-minute check)
+
+1. `swipl --version` reports 9.2.x.
+2. `python -c "import pyperplan"` works, or `vendor/pyperplan` exists.
+3. Start the game: banner, command list and map all appear.
+4. `status.` prints a sane status line.
+5. Run the winning route above; expect `YOU WIN … SCORE: 198`.
+6. Rename `vendor/pyperplan` temporarily: the game must still run (reactive mode).
+7. Restore it and run `start(lose)`; expect a loss by theft.
