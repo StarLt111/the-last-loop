@@ -17,7 +17,7 @@ Ranking rule: *lost marks × certainty ÷ hours*.
 | **A1 ✅** | tolerance and fixed demonstrations (`difficulty_setting/5`, `scenario_setting/4`, `setback/1`, `clear/2`, `challenge`) | the viva needs a guaranteed win *and* a guaranteed loss; without tolerance a single mistake ended the run, and without `challenge` the game could not be won at all | done |
 | A2 ✅ | `seize` and `extract` reachable in normal play, and shown in the transcript | the brief asks whether every action is used | done |
 | **A3 ✅** | colour (ANSI) or web interface | 30-mark interface item | done (colour) / 5 for the web UI |
-| A4 | `plunit` suite, 12 cases | regression safety before the viva | 2 |
+| **A4 ✅** | `plunit` suite, 24 cases | regression safety before the viva | done in 1.3.0 |
 | A5 | one source of truth for the rules | `legal/1` and the PDDL preconditions can drift | 1 |
 | A6 | `LASTLOOP_BUILD` + `run.sh` | the game must run from a read-only or foreign directory | 0.7 |
 | A7 | randomise the adversary decisions a little | replay value, and "uncertainty in the adversaries" | 1.5 |

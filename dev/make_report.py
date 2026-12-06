@@ -319,8 +319,8 @@ para(
  'The solution file is a list of PDDL s-expressions, not Prolog terms, so the game contains a '
  'small tokeniser and recursive-descent reader (scan_tokens/2, sexp_parse/3) that turns '
  '(cut-off w1 l1 l2) into cut_off(w1,l1,l2). The .soln file is deleted before every run, which '
- 'removes the known defect of the supplied pyperplan_runner.pl, where a stale solution next to a '
- 'problem that the planner failed on would be read back as if it were fresh.')
+ 'removes the known defect of the supplied pyperplan_runner.pl, where a stale solution would be '
+ 'read back as if it were fresh.')
 
 heading('4.4  Executing and validating a plan', size=11, space_before=8)
 para(
@@ -400,8 +400,9 @@ para(
  'Planning costs 0.30 to 0.63 seconds per call, and a winning game makes fifteen calls, about five '
  'seconds inside pyperplan: the price of a fresh joint plan whenever the world changes, kept in '
  'check by the staleness test in Section 4.5. Twelve seeds were checked: the same route wins or '
- 'loses depending on whether a signal fault welds the night-market link, and no seed produced an '
- 'exception, a planner hang or an illegal action.')
+ 'loses depending on whether a signal fault welds the night-market link, and none produced an '
+ 'exception, a planner hang or an illegal action. The rules themselves are pinned by twenty-four '
+ 'unit tests that need neither Python nor the planner.')
 
 # ---- 6
 heading('6  Limitations and Future Work')

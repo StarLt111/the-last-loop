@@ -78,6 +78,25 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_130 = """## The Last Loop 1.3.0 / 末班环线 1.3.0
+
+**Unit tests / 单元测试.** The rules now have a regression suite:
+`swipl -q tests/run_tests.pl` runs 24 `plunit` cases in under 0.2 s and exits non-zero on
+any failure, so it can gate packaging. No Python and no planner are needed.
+
+规则现在有回归测试：`swipl -q tests/run_tests.pl` 在 0.2 秒内跑完 24 个 `plunit` 用例，
+任一失败即返回非零，可直接当打包闸门；不需要 Python，也不需要规划器。
+
+### Added / 新增
+- `tests/test_lastloop.pl`: world, inventory, movement, endings and planner-facing cases.
+- `tests/run_tests.pl`: runner with a meaningful exit status.
+- README / `docs/USAGE*.md`: how to run the suite, and the one trap when writing new tests
+  (plunit compiles bodies into the unit module, so `assertz` must be `user:`-qualified).
+
+### Changed / 变更
+- `report.pdf`: one sentence in Section 5 about the suite; still 2999 words.
+"""
+
 NOTES_111 = """## The Last Loop 1.1.1 / 末班环线 1.1.1
 
 **Changed / 变更**
@@ -130,6 +149,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.3.0', '1.3.0 - a regression suite for the rules / 规则回归测试', NOTES_130, tk)
     create('v1.2.0', '1.2.0 - a painted interface / 界面着色', NOTES_120, tk)
     create('v1.1.1', '1.1.1 - the transcript now shows all five actions / transcript 覆盖全部动作', NOTES_111, tk)
     create('v1.1.0', '1.1.0 - tolerant rules and fixed demonstrations / 容错与固定演示', NOTES_11, tk)

@@ -50,6 +50,7 @@
 | A6 | 必须提供 `start/0`，开局打印可用命令 | `start/0`（`lastloop.pl:165`）先打印命令表再画地图 | ✅ |
 | A7 | 程序要能在不同电脑/系统上跑 | 无绝对路径；规划器后端按 `PATH`/环境变量/`vendor/` 多路探测；缺规划器时降级 | ✅（详见 G4） |
 | A8 | 用 pyperplan 或声明所用工具/版本/PDDL 版本 | pyperplan 2.1 + PDDL 1.2（STRIPS），报告第 2、4 节写明 | ✅ |
+| A9 | （非评分表要求，自加）规则可回归验证 | `tests/test_lastloop.pl` 24 个 `plunit` 用例；`swipl -q tests/run_tests.pl` 退出码非零即失败 | ✅ |
 
 ---
 

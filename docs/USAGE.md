@@ -345,6 +345,35 @@ done
 
 ---
 
+## 10.5 单元测试
+
+改完规则先跑一遍，比重新打通关快得多：
+
+```bash
+cd TheLastLoop
+../swipl/bin/swipl.exe -q tests/run_tests.pl     # 或：swipl -q tests/run_tests.pl
+```
+
+24 个用例分五组：
+
+| 组 | 覆盖内容 |
+|---|---|
+| `world` | 开局事实、`reset_state` 是否干净、三档难度的电量/回合/容错、场景固定种子 |
+| `inventory` | 取放物品改列表、4 kg 上限拒收且不扣电、保险丝被 `pounce` 从列表中间抠走 |
+| `movement` | `drive` 扣 2 电、无轨/焊轨拒动、`clear` 用扳手切焊点、焊点到期自动消失 |
+| `endings` | `restore` 缺扳手失败、成功即 `game_over(won)`、被抓扣一次容错、容错用尽即失败、超时失败 |
+| `planner_side` | `legal/1` 拒绝过时动作、`extract` 需要保险丝、五动作目标、problem 文件内容、同种子重放一致 |
+
+不需要 Python 与 pyperplan，整套跑完不到 0.2 秒；用例失败时进程返回非零，可以当打包闸门：
+
+```bash
+swipl -q tests/run_tests.pl && python tools/package_zip.py
+```
+
+写用例时注意：plunit 把测试体编译进 unit 自己的模块，**直接 `assertz` 会写进那个模块**，
+`lastloop.pl` 里的规则看不到。测试文件里所有改数据库的地方都写成 `user:assertz(...)` /
+`user:retract(...)`。
+
 ## 11. 目录结构
 
 ```

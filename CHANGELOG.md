@@ -12,7 +12,20 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
-Nothing yet. / 暂无。
+## [1.3.0] — 2026-12-07
+
+### Added / 新增
+
+- `tests/test_lastloop.pl`: 24 `plunit` tests over the knowledge base and the rules
+  (world, inventory, movement, endings, planner-facing predicates), plus
+  `tests/run_tests.pl`, which exits non-zero when anything fails.
+  / `tests/test_lastloop.pl`：24 个 `plunit` 用例，覆盖知识库与规则；`tests/run_tests.pl`
+  在有失败时返回非零，可直接当打包闸门。
+
+### Changed / 变更
+
+- README, `docs/USAGE*.md` and this file document how to run the suite.
+  / README、`docs/USAGE*.md` 与本文件补充了测试的运行方式。
 
 ## [1.2.0] — 2026-12-07
 

@@ -201,6 +201,31 @@ dropped before the fuse so that wrench + fuse fit in the 4 kg car.
 | nothing happens on `clear(…)` | that track is not welded, or you are not at the start station | `map.`, `look.` |
 | the game feels impossible | the main line is welded and you skipped the wrench | restart, or `clear(…)` back |
 
+## 10.5 Unit tests
+
+Run these after touching a rule; it is much faster than replaying a whole run.
+
+```bash
+cd TheLastLoop
+swipl -q tests/run_tests.pl
+```
+
+Twenty-four tests in five blocks: `world` (fresh facts, a clean `reset_state/0`, the three
+difficulty settings, scenario seeds), `inventory` (the list, the four-kilogram refusal that
+costs no power, the fuse being pulled out of the middle), `movement` (two power per drive,
+refused tracks, `clear` with the wrench, a weld expiring), `endings` (the win, the three
+losses, the strike budget), and `planner_side` (`legal/1` rejecting a stale step, the goal
+set, the generated problem, same-seed replay). No Python and no planner are involved, the
+suite finishes in under 0.2 s, and the process exits non-zero on failure:
+
+```bash
+swipl -q tests/run_tests.pl && python tools/package_zip.py
+```
+
+Note when writing new tests: plunit compiles test bodies into the unit's own module, so a
+bare `assertz` lands there and the game's predicates never see it. Everything that touches
+the database is written `user:assertz(...)` / `user:retract(...)`.
+
 ## 11. Files
 
 ```

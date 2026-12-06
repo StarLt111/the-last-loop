@@ -64,8 +64,21 @@ Full instructions, command reference, demo scripts and troubleshooting:
 | `report.pdf` / `report.docx` | the course report and its editable source |
 | `docs/` | usage guide, project/compliance notes, improvement plan |
 | `dev/` | development scripts (record the transcript, build the report, scan seeds) |
+| `tests/` | `plunit` regression tests (`swipl -q tests/run_tests.pl`) |
 | `tools/package_zip.py` | builds the `JC4002-...` submission zip |
 | `build/` | runtime output: generated problems and the planner log (not tracked) |
+
+### Tests
+
+```
+swipl -q tests/run_tests.pl
+```
+
+Twenty-four unit tests pin the knowledge base and the rules: the fresh world and
+reset, the list inventory and its four-kilogram limit, movement and welded tracks,
+the wrench, a weld cooling off, the win, the three ways to lose, the action
+validator and the problem writer. No Python and no planner are needed; the script
+exits non-zero on the first failure, so it can gate packaging.
 
 ### Requirements
 
@@ -118,8 +131,19 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 | `report.pdf` / `report.docx` | 课程报告及其可编辑源文件 |
 | `docs/` | 使用文档、课程对照、改进计划 |
 | `dev/` | 开发脚本（录 transcript、生成报告、扫描种子） |
+| `tests/` | `plunit` 回归测试（`swipl -q tests/run_tests.pl`） |
 | `tools/package_zip.py` | 生成 `JC4002-...` 提交用 zip |
 | `build/` | 运行时产物：动态 problem 与规划器日志（不入库） |
+
+### 测试
+
+```
+swipl -q tests/run_tests.pl
+```
+
+24 个单元测试把知识库和规则钉住：开局与 reset、列表库存与 4 kg 上限、移动与焊轨、
+扳手、焊点到期、胜利、三种失败、动作校验器、problem 生成。不需要 Python，也不需要
+规划器；有任一用例失败脚本就以非零码退出，可以直接当打包前的闸门。
 
 ### 依赖
 
