@@ -1,0 +1,20 @@
+# runtime output
+build/
+*.soln
+submission/
+*.zip
+
+# python
+__pycache__/
+*.pyc
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# local environment (not part of the project)
+vendor/
+swipl/
