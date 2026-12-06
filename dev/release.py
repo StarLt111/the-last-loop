@@ -78,6 +78,33 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_140 = """## The Last Loop 1.4.0 / 末班环线 1.4.0
+
+### Rules and domain can no longer drift apart / 规则与域不再各说各话
+
+* `tests/pddl_domain.pl` reads `adversary_domain.pddl` at test time and evaluates its
+  preconditions in Prolog.
+* `tests/test_domain_sync.pl` enumerates every action instance over the object alphabet
+  (130 per world) in five worlds and asserts `legal/1` is true exactly when the
+  domain's precondition holds - so the two descriptions of the rules are now checked
+  against each other on every run.
+* `legal/1` gains `av_kind/2` guards: only the Warden seizes and cuts off, only the
+  Scavenger pounces and extracts, matching the domain's `:types`.
+* The suite is 36 cases in six blocks, still under half a second.
+
+* `tests/pddl_domain.pl` 在测试时直接读取 `adversary_domain.pddl` 并在 Prolog 里求值其前置条件。
+* `tests/test_domain_sync.pl` 在五个世界里枚举全部动作实例（每个世界 130 个），断言
+  `legal/1` 为真 **当且仅当** 域的前置条件成立——两套规则从此每次都被互相校验。
+* `legal/1` 增加 `av_kind/2` 类型守卫，与域的 `:types` 对齐。
+* 测试共 36 例六组，仍在半秒内跑完。
+
+### Docs / 文档
+
+* `README.md` is English; `README.zh-CN.md` is Chinese; both have a language switcher at
+  the top. README 拆成英文与中文两个文件，顶部有语言切换。
+* Report rebuilt (2980 words) and the docs synced.
+"""
+
 NOTES_130 = """## The Last Loop 1.3.0 / 末班环线 1.3.0
 
 **Unit tests / 单元测试.** The rules now have a regression suite:
@@ -149,6 +176,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.4.0', '1.4.0 - the rules and the domain agree / 规则与域互相校验', NOTES_140, tk)
     create('v1.3.0', '1.3.0 - a regression suite for the rules / 规则回归测试', NOTES_130, tk)
     create('v1.2.0', '1.2.0 - a painted interface / 界面着色', NOTES_120, tk)
     create('v1.1.1', '1.1.1 - the transcript now shows all five actions / transcript 覆盖全部动作', NOTES_111, tk)
