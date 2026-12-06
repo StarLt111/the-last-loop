@@ -59,12 +59,12 @@
 
 | 评分点（原文） | 实现与位置 | 自评 |
 |---|---|---|
-| 有无动态事实、是否被正确管理 | 18 个 `dynamic` 谓词：`here/1`、`at/2`、`inventory/1`、`av_at/2`、`av_mode/2`、`av_holds/2`、`sealed/3`、`turns/1`、`energy/1`、`score/1`、`game_over/1`、`flag/1`、`plan/1`、`plan_ctx/1`、`plan_source/1`、`replans/1`、`turn_budget/1`、`log/1`；`reset_state/0`（`lastloop.pl:106`）逐个 `retractall` 后重建初始世界，并重设随机种子 | 满足 |
+| 有无动态事实、是否被正确管理 | 24 个 `dynamic` 谓词：`here/1`、`at/2`、`inventory/1`、`av_at/2`、`av_mode/2`、`av_holds/2`、`sealed/3`、`turns/1`、`energy/1`、`score/1`、`game_over/1`、`flag/1`、`plan/1`、`plan_ctx/1`、`plan_source/1`、`replans/1`、`turn_budget/1`、`log/1`，以及 1.1.0 起的 `difficulty/1`、`power_cap/1`、`turn_limit/1`、`strike_limit/1`、`strikes/1`、`scenario/1`；`reset_state/0`（`lastloop.pl:106`）逐个 `retractall` 后重建初始世界，并重设随机种子 | 满足 |
 | 胜负规则 | `game_over/1` 四态：`won` / `caught` / `fuse_lost` / `deadline`；`ending/1` 给叙事；`compute_score/1`（`lastloop.pl:1149`）按剩余电量与剩余回合计分 | 满足 |
 | 复杂库存（列表操作） | `inventory/1` 存列表；`take` 用 `append/3`、`drop` 用 `select/3`、被抢时从列表中间删除；`inventory_weight/2`（`lastloop.pl:391`）用递归求和与 `capacity(4)` 比较 | 满足 |
 | 随机性/不确定性 | `random_event/0`（`lastloop.pl:467`）：12% 信号故障焊死随机轨道 3 回合、12% 掉 1 电、8% 捡到 +2 电；Warden 巡逻目标 `random_member/2`；`seed/1` 可复现 | 满足 |
 | 算术操作 | 电量扣减、负重求和与上限比较、焊接到期回合（`T+3`）、计分公式、回合上限比较 | 满足 |
-| 界面表现（地图/位置信息） | `map/0`（`lastloop.pl:1162`）在 15×50 字符画布上用 `blank_canvas/3`、`edge_cells/4`、`place_label/5` 实时绘制双三角环线，标 `@`/`W`/`S` 与 `x`（焊死轨道）；每回合状态行；`look.` 描述站台 | 满足 |
+| 界面表现（地图/位置信息） | `map/0`（`lastloop.pl:1162`）在 15×50 字符画布上用 `blank_canvas/3`、`edge_cells/4`、`place_label/5` 实时绘制双三角环线，标 `@`/`W`/`S` 与 `x`（焊死轨道）；1.2.0 起逐字着色（`paint/1` + `cell_style/2` + `esc_open/1`），对手进入 hunt/raid 时整条状态行变红（`status_style/1`），`colour(on/off).` 可开关；每回合状态行；`look.` 描述站台 | 满足 |
 
 ### 4.2 PDDL 对手 · (a) Plan Executions — 20 分
 
@@ -184,3 +184,7 @@
 | v0.4 | 2026-12-06 | 计划执行与校验、失效检测、重规划、三级备份目标、BFS 兜底 |
 | v0.5 | 2026-12-06 | 模式演化、双对手协作、4 种结局、计分 |
 | v1.0 | 2026-12-06 | 通关验证、冒烟 5 项全过、transcript、报告、打包 |
+| v1.1.0 | 2026-12-07 | 难度三档（容错）、四套固定演示、`clear/2`、`challenge`、失手后 `warden_moves_on/1` |
+| v1.1.1 | 2026-12-07 | transcript 改成三段真实会话，五个 PDDL 动作全部可见 |
+| v1.2.0 | 2026-12-07 | 界面着色层（`hi/3`、`paint/1`、`status_style/1`），`colour(on/off).`、`LASTLOOP_COLOR` |
+| 已知问题 | — | 同一进程里中途重开会重新播种，可能整体错开一次随机事件（分数差 4 分左右）；全新启动的一局逐位可复现 |

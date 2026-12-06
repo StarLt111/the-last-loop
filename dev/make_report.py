@@ -153,8 +153,8 @@ para(
  'itself and will rip it out of the inspector\'s car and leave the loop with it. Both cars are '
  'controlled by a STRIPS planner (pyperplan) that is invoked from Prolog every time the world '
  'moves out from under their plan, so the adversaries are not scripted: they react to where the '
- 'fuse is, to which tracks have been welded, and to each other. A game lasts between ten and '
- 'twenty-four turns, and there are four ways to end it - one win and three losses. A seizure is '
+ 'fuse is, to which tracks have been welded, and to each other. A game lasts ten to twenty-four '
+ 'turns and ends one of four ways - one win, three losses. A seizure is '
  'not the end of a run: the car is towed back to Central Junction, the fuse drops where it was '
  'taken, four units of power are gone and a strike goes on the record, so a mistake costs a lot '
  'but does not end the run until the strikes run out.')
@@ -178,7 +178,8 @@ para(
  'consulting the file and typing start. Calling reset_state/0 and then start. gives a clean '
  'second game; start/0 itself always resets first, prints the command list and draws '
  'the map. Commands are typed with a full stop, as in drive(l3). or take(fuse).; look, map, '
- 'status, inventory, history, seed(N), easy./normal./hard. and start(Tag) are free and do not '
+ 'status, inventory, history, colour(on/off), seed(N), easy./normal./hard. and start(Tag) are '
+ 'free and do not '
  'consume a turn, while drive, take, drop, restore, clear(A,B), challenge and use(battery) do. '
  'start(win|lose|recover|deadline) replays the fixed demonstrations of Section 5.')
 
@@ -195,8 +196,8 @@ para(
  'event history replayed by history.), plus six facts that parameterise a run (difficulty/1, '
  'power_cap/1, turn_limit/1, strike_limit/1, strikes/1, scenario/1). Nothing is stored as a '
  'compound '
- 'data structure: the state is a flat set of facts, which is what lets '
- 'the planner-facing code read it directly. reset_state/0 retracts all twenty-four predicates and '
+ 'structure: the state is a flat set of facts, which the planner-facing code reads '
+ 'directly. reset_state/0 retracts all twenty-four predicates and '
  're-asserts the initial world, and it also re-seeds the random number generator, so a fresh '
  'game is bit-for-bit reproducible.')
 
@@ -247,7 +248,10 @@ para(
  'state every time it is called, so a player can watch the Warden cut the loop in half. The '
  'status line under each turn reports turn, power, load, position, both adversary modes and the strikes left; '
  'look/0 describes the platform, its items, the open tracks and who else is standing there; '
- 'history/0 replays the event log.')
+ 'history/0 replays the event log. The canvas is painted rather than printed: every marker and '
+ 'every welded sleeper carries its own attribute, the status line turns red the moment either car '
+ 'hunts, and the escapes are only written where the terminal is known to understand them, so a '
+ 'redirected transcript stays plain text.')
 
 doc.add_picture(MAP_PNG, width=Cm(11.5))
 doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -302,8 +306,8 @@ para(
  'happens to be - on a platform, in the player\'s car or in the Scavenger\'s. The goal block is '
  'the joint goal. Each call writes to a fresh file, build/problem_N.pddl, so the solution file '
  'that pyperplan writes next to it can never be confused with the previous one; the baseline '
- 'problem that the brief asks for is dumped once by start/0 into adversary_problem.pddl and is '
- 'the first problem of every game.')
+ 'problem the brief asks for is dumped by start/0 into adversary_problem.pddl, the first '
+ 'problem of every game.')
 
 heading('4.3  The planner bridge', size=11, space_before=8)
 para(
@@ -375,9 +379,9 @@ para(
 # ---- 5
 heading('5  Evaluation')
 para(
- 'The implementation was exercised on every code path that matters. Table 2 summarises five '
- 'runs; each was started from a fresh reset_state/0 and each was checked against the transcript '
- 'or the log that the run produced. The winning route is ten turns long and spends two welded '
+ 'Every code path was exercised. Table 2 summarises five runs, each started from a fresh '
+ 'reset_state/0 and checked against the transcript or log the run produced. The winning route '
+ 'is ten turns long and spends two welded '
  'tracks and one recapture on the way; it leaves fourteen units of power, which is what pays for '
  'the slack a player needs - forget the wrench, waste a drive or lose the fuse for good and the '
  'run is lost instead.')
@@ -393,12 +397,10 @@ table([
 caption('Table 2: five runs covering two wins, two losses and the planner-free mode.')
 
 para(
- 'Planning costs between 0.30 and 0.63 seconds per call on the machine used here, and a winning '
- 'game makes fifteen calls, about five seconds inside pyperplan. That is the price of a fresh '
- 'joint plan whenever the world changes, and the staleness test in Section 4.5 keeps it from being '
- 'paid on every turn. Robustness was checked across twelve seeds: the same route wins or loses '
- 'depending on whether a signal fault welds the night-market link, which is the intended effect of '
- 'the uncertainty, and no seed produced an '
+ 'Planning costs 0.30 to 0.63 seconds per call, and a winning game makes fifteen calls, about five '
+ 'seconds inside pyperplan: the price of a fresh joint plan whenever the world changes, kept in '
+ 'check by the staleness test in Section 4.5. Twelve seeds were checked: the same route wins or '
+ 'loses depending on whether a signal fault welds the night-market link, and no seed produced an '
  'exception, a planner hang or an illegal action.')
 
 # ---- 6
@@ -409,10 +411,10 @@ para(
  'copy, but a change to one has to be mirrored in the other by hand. Deriving legal/1 from the '
  'domain file, or using the planner only to propose and a single interpreter to decide, would '
  'remove the duplication. Secondly, the difficulty is knife-edge by design; a novice may lose '
- 'the first game to a weld they did not see coming, and an explicit hint (the map already marks '
- 'welds) or a slightly larger power budget would soften that without touching the planner. '
- 'Thirdly, the interface is text only; the natural next step is a web front end over the same '
- 'knowledge base, which the brief lists as bonus work. Finally, the Scavenger\'s extract is '
+ 'the first game to a weld they did not see coming, and a larger power budget would soften that '
+ 'without touching the planner. Thirdly, the interface is still text only; the next step is a '
+ 'web front end over the same knowledge base, which the brief lists as bonus work. Finally, the '
+ 'Scavenger\'s extract is '
  'observable only when the Warden is cut off from the player, so the theft ending is rarer than '
  'the other two; the plan already models it, and a future version could add an event that '
  'separates the two cars deliberately.')

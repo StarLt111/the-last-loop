@@ -14,6 +14,35 @@ All notable changes to this project. Format follows
 
 Nothing yet. / 暂无。
 
+## [1.2.0] — 2026-12-07
+
+### Added
+
+- Colour in the interface: the player, both adversaries and welded track each carry their own
+  attribute, the status line goes red when either car hunts, and the ending is green or red.
+  `colour(on).` / `colour(off).` and `LASTLOOP_COLOR` control it.
+- `dev/render_ansi.py` renders a captured ANSI session to PNG, and `dev/vt_probe.py` proves
+  what a console actually does with an escape sequence.
+
+### Changed
+
+- `lastloop.pl` no longer calls `ansi_format/3`: SWI only emits when it already believes the
+  stream is a terminal, so the game writes the sequences itself and decides from the
+  environment instead.
+
+### Fixed
+
+- the status line used to start with a newline inside the coloured span, which left the escape
+  code at the end of the previous line.
+
+### 中文
+
+- 界面加颜色：玩家 / 两个对手 / 焊死轨道各有颜色，任一对手进入追击时状态行变红，结局绿色或红色；
+  `colour(on).`、`colour(off).`、`LASTLOOP_COLOR` 可开关。
+- `dev/render_ansi.py` 把带 ANSI 的会话渲染成 PNG；`dev/vt_probe.py` 证明控制台到底会不会解析转义序列。
+- 不再用 `ansi_format/3`（它只在已经认为是终端时才输出），改由游戏自己写转义序列并按环境决定开关。
+- 修掉状态行开头的换行被包进颜色区间、导致转义码落在上一行末尾的问题。
+
 ## [1.1.1] — 2026-12-07
 
 ### Changed

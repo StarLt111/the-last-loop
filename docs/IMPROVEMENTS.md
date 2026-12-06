@@ -29,7 +29,7 @@
 |---|---|---|---|---|---|
 | **A1 ✅** | A1 | 对局可控性：`scenario_setting/4` + `difficulty_setting/5` + `setback/1` + `clear/2` + `challenge/0` | 保证固定必胜/必败可演示 | 已完成 | — |
 | A2 | A2 | 让 `extract` / `cut-off` 在正常对局中真被执行 | Plan Executions「是否都被用到」20 分 | 1.5 h | ✅ 已完成 |
-| A3 | A3 | 界面表现：ANSI 颜色（轻量）／Web 前端（完整） | (a) 30 分里的"界面表现" + "缺创意会扣分" | 1 h / 5 h | — |
+| **A3 ✅** | A3 | 界面表现：ANSI 颜色（轻量）／Web 前端（完整） | (a) 30 分里的"界面表现" + "缺创意会扣分" | 已完成（轻量版） | — |
 | A4 | A4 | `plunit` 回归测试 12 例 | 不直接得分，是 A5/A6 的安全网 | 2 h | — |
 | A5 | A5 | 规则单点：`legal/1` 与 PDDL 前置条件一致性 | Plan Executions 的"动作校验"可信度 | 1 h（保守）/ 3 h（重构） | A4 |
 | A6 | A6 | 可移植性：`LASTLOOP_BUILD` + `run.sh`/`run.bat` | 硬条款「跑不起来最多 40 分」 | 40 min | — |
@@ -81,7 +81,9 @@
 
 **验收**：随机跑 10 局，`extract` 至少执行 3 次；`cut-off` 的**执行**（不是计划）至少 5 次。
 
-### A3 · 界面表现（1 h 轻量 / 5 h 完整）
+### A3 · 界面表现（1 h 轻量 / 5 h 完整）— ✅ 1.2.0 已完成轻量版
+
+> 实现：第 11b 节颜色层。`colour_capable/0` 只在确定支持 ANSI 的终端里开（真 tty，且非 Windows 或具备 `WT_SESSION`/`TERM_PROGRAM`/`ConEmuANSI`/`ANSICON`），`LASTLOOP_COLOR` 与 `colour(on/off).` 可强制；`hi/3` 给规则线/标题/状态行/结局上色，`paint/1` 给地图逐字上色，`status_style/1` 在对手进入 hunt/raid 时把状态行变红。Web 前端仍是可选项（B 阶段之后）。
 
 **为什么**：评分表 (a) 明确写 "Does the game have a decent user interface representation
 (e.g., drawn map / location information, **web interface**)"，并且提醒 "If your game seems to lack

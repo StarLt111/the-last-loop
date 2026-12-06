@@ -269,9 +269,9 @@ opening_note :-
 
 banner :-
     blank_line,
-    writeln('==============================================================='),
-    writeln('                     T H E   L A S T   L O O P                 '),
-    writeln('==============================================================='),
+    rule_line,
+    hi([bold, cyan], '~s~n', ['                     T H E   L A S T   L O O P                 ']),
+    rule_line,
     writeln(' 23:47.  Last train gone.  Substation l5 is dark, and the only  '),
     writeln(' spare ceramic fuse on the loop is on the night-market platform '),
     writeln(' at l4.  You are the night inspector: fetch the fuse, carry it  '),
@@ -279,7 +279,7 @@ banner :-
     writeln(' for good.  Two autonomous cars are still running: the Warden   '),
     writeln(' welds tracks shut and seizes vehicles; the Scavenger wants the '),
     writeln(' fuse for itself.  Neither of them is on your side.             '),
-    writeln('==============================================================='),
+    rule_line,
     blank_line.
 
 instructions :-
@@ -305,6 +305,7 @@ instructions :-
     writeln('  demo(deadline). restart the sit-still demo    [free]'),
     writeln('  demo(recover). restore power despite a seizure [free]'),
     writeln('  quit.          abandon the shift               [free]'),
+    writeln('  colour(on).    force colour on, colour(off). turns it off'),
     writeln('A seizure is survivable: you are towed to l1, the fuse is left on'),
     writeln('the platform and four units of power are gone.  Lose the last'),
     writeln('setback, or let the fuse leave the loop, and the run is over.'),
@@ -353,6 +354,10 @@ dispatch_(halt)       :- !, quit_game.
 dispatch_(seed(N))    :- !,
     ( integer(N) -> set_random(seed(N)), writeln('  Dice fixed.')
     ; writeln('  seed(N): N must be an integer.') ).
+dispatch_(colour)     :- !, colour_report.
+dispatch_(color)      :- !, colour_report.
+dispatch_(colour(V))  :- !, set_colour_to(V).
+dispatch_(color(V))   :- !, set_colour_to(V).
 dispatch_(easy)       :- !, restart_into(easy).
 dispatch_(normal)     :- !, restart_into(normal).
 dispatch_(hard)       :- !, restart_into(hard).
@@ -1375,9 +1380,9 @@ bfs_queue([[Node | Trail] | Queue], Goal, Path) :-
 finish_game :-
     game_over(Reason),
     blank_line,
-    writeln('---------------------------------------------------------------'),
+    dash_line,
     ending(Reason),
-    writeln('---------------------------------------------------------------'),
+    dash_line,
     compute_score(Score),
     retractall(score(_)),
     assertz(score(Score)),
@@ -1391,7 +1396,10 @@ finish_game :-
     format("  Turns used: ~w/~w   Power left: ~w   Replans: ~w~n",
            [T2, TL, E, R]),
     format("  Planner calls: ~w (~2f s of planning)~n", [Calls, Secs]),
-    format("  SCORE: ~w~n", [Score]),
+    (   game_over(won)
+    ->  hi([bold, green], "  SCORE: ~w~n", [Score])
+    ;   hi([bold, red], "  SCORE: ~w~n", [Score])
+    ),
     blank_line,
     writeln('  Type start. to play again, or quit. to leave.'),
     blank_line.
@@ -1399,20 +1407,23 @@ finish_game :-
 ending(won) :-
     note('The fuse seats with a click.  The substation hums, and every', []),
     note('lamp on the loop comes back on at once.  The last loop is alive.', []),
-    writeln('  YOU WIN.  Power restored to the last loop.'),
+    hi([bold, green], '  YOU WIN.  Power restored to the last loop.~n', []),
     writeln('  The Warden stops at the platform edge, out of arguments.'),
     writeln('  The Scavenger slips away between the rails, empty-handed.').
 
 ending(caught) :-
-    writeln('  YOU LOSE.  The Warden clamps onto your car, and the loop'),
+    hi([bold, red], '  YOU LOSE.~n', []),
+    writeln('  The Warden clamps onto your car, and the loop'),
     writeln('  goes dark with you still inside it.').
 
 ending(fuse_lost) :-
-    writeln('  YOU LOSE.  The Scavenger takes the fuse off the loop, and'),
+    hi([bold, red], '  YOU LOSE.~n', []),
+    writeln('  The Scavenger takes the fuse off the loop, and'),
     writeln('  the substation will stay cold until morning.').
 
 ending(deadline) :-
-    writeln('  YOU LOSE.  The clock passes midnight: the loop is closed,'),
+    hi([bold, red], '  YOU LOSE.~n', []),
+    writeln('  The clock passes midnight: the loop is closed,'),
     writeln('  the power is still down, and your car is towed at dawn.').
 
 compute_score(S) :-
@@ -1426,8 +1437,89 @@ compute_score(S) :-
     ).
 
 /* ------------------------------------------------------------------
+   11b.  Terminal colours
+   ------------------------------------------------------------------ */
+
+set_colour_flag :-
+    (   getenv('LASTLOOP_COLOR', V)
+    ->  (   V == '0'
+        ->  set_prolog_flag(color_term, false)
+        ;   set_prolog_flag(color_term, true)
+        )
+    ;   (   colour_capable
+        ->  set_prolog_flag(color_term, true)
+        ;   set_prolog_flag(color_term, false)
+        )
+    ).
+
+%  A console that understands ANSI is not something SWI can tell us: on Windows it is
+%  the terminal, not the interpreter, that decides.  Ask the terminal instead.
+colour_capable :-
+    catch(stream_property(user_output, tty(true)), _, fail),
+    (   \+ current_prolog_flag(windows, true)
+    ->  true
+    ;   (   getenv('WT_SESSION', _)          % Windows Terminal / ConPTY
+        ;   getenv('TERM_PROGRAM', _)        % VS Code, mintty wrappers
+        ;   getenv('ConEmuANSI', 'ON')
+        ;   getenv('ANSICON', _)
+        )
+    ).
+
+colour_on :-
+    current_prolog_flag(color_term, true).
+
+hi(Style, Fmt, Args) :-
+    (   colour_on
+    ->  format(string(S), Fmt, Args),
+        (   sub_string(S, _, 1, 0, "\n")
+        ->  sub_string(S, 0, _, 1, Body),
+            esc_open(Style), format("~s", [Body]), esc_close, nl
+        ;   esc_open(Style), format("~s", [S]), esc_close
+        )
+    ;   format(Fmt, Args)
+    ).
+
+esc_open(Style) :-
+    findall(C, ( member(A, Style), sgr_code(A, C) ), Codes),
+    atomic_list_concat(Codes, ';', Param),
+    format("~c[~wm", [27, Param]).
+
+esc_close :-
+    format("~c[0m", [27]).
+
+sgr_code(bold, 1).
+sgr_code(dim, 2).
+sgr_code(red, 31).
+sgr_code(green, 32).
+sgr_code(yellow, 33).
+sgr_code(blue, 34).
+sgr_code(magenta, 35).
+sgr_code(cyan, 36).
+sgr_code(white, 37).
+
+rule_line :-
+    hi([cyan], '~s~n', ['===============================================================']).
+
+dash_line :-
+    hi([cyan], '~s~n', ['---------------------------------------------------------------']).
+
+colour_report :-
+    (   colour_on
+    ->  writeln('  Colour is on.  colour(off). turns it off; LASTLOOP_COLOR=0 does the same.')
+    ;   writeln('  Colour is off.  colour(on). turns it on; LASTLOOP_COLOR=1 does the same.')
+    ).
+
+set_colour_to(on)  :- !, set_prolog_flag(color_term, true),  colour_report.
+set_colour_to(off) :- !, set_prolog_flag(color_term, false), colour_report.
+set_colour_to(V)   :-
+    format("  colour(~w): use colour(on). or colour(off).~n", [V]).
+
+:- initialization(set_colour_flag, now).
+
+/* ------------------------------------------------------------------
    12.  User interface: map, look, status
    ------------------------------------------------------------------ */
+
 map :-
     blank_line,
     blank_canvas(15, 50, C0),
@@ -1533,9 +1625,44 @@ set_nth0(I, L0, X, L) :-
     append(Prefix, [X | Suffix], L).
 
 print_canvas(Grid) :-
-    forall(member(Row, Grid),
-           ( trim_row(Row, Row1),
-             format("  ~s~n", [Row1]) )).
+    (   colour_on
+    ->  forall(member(Row, Grid), print_row(Row))
+    ;   forall(member(Row, Grid),
+               ( trim_row(Row, Row1),
+                 format("  ~s~n", [Row1]) ))
+    ).
+
+print_row(Row) :-
+    rtrim(Row, Row1),
+    format('  '),
+    forall(member(Ch, Row1), paint(Ch)),
+    nl.
+
+rtrim(Row, Row1) :-
+    reverse(Row, Rev0),
+    drop_spaces(Rev0, Rev1),
+    reverse(Rev1, Row1).
+
+paint(Ch) :-
+    (   cell_style(Ch, Style)
+    ->  esc_open(Style), put_char(Ch), esc_close
+    ;   put_char(Ch)
+    ).
+
+cell_style(0'@, [bold, green]).
+cell_style(0'W, [bold, red]).
+cell_style(0'S, [bold, magenta]).
+cell_style(0'x, [bold, yellow]).
+cell_style(0'[, [cyan]).
+cell_style(0'], [cyan]).
+cell_style(Ch, [white]) :-
+    code_type(Ch, alnum).
+cell_style(Ch, [dim]) :-
+    track_chars(Codes),
+    memberchk(Ch, Codes).
+
+track_chars(Codes) :-
+    atom_codes('-|/\\', Codes).
 
 trim_row(Row, Row1) :-
     reverse(Row, Rev),
@@ -1549,7 +1676,7 @@ look :-
     here(H),
     station_name(H, Name),
     blank_line,
-    format("== ~w : ~w ==~n", [H, Name]),
+    hi([bold, white], "== ~w : ~w ==~n", [H, Name]),
     findall(To, ( track(H, To), \+ sealed(H, To, _) ), Open),
     findall(To2, ( track(H, To2), sealed(H, To2, _) ), Shut),
     (   Open == []
@@ -1596,8 +1723,22 @@ status_edge :-
     power_cap(Cap),
     strikes(St),
     strike_limit(SL),
-    format("~n[Turn ~w/~w | power ~w/~w | load ~w/~w kg | at ~w | Warden ~w@~w | Scavenger ~w@~w | setbacks ~w/~w]~n",
-           [T, TL, E, Cap, W, Cap, H, M1, W1, M2, S1, St, SL]).
+    blank_line,
+    status_style(Style),
+    hi(Style, "[Turn ~w/~w | power ~w/~w | load ~w/~w kg | at ~w | Warden ~w@~w | Scavenger ~w@~w | setbacks ~w/~w]~n",
+       [T, TL, E, Cap, W, Cap, H, M1, W1, M2, S1, St, SL]).
+
+status_style(Style) :-
+    (   ( av_mode(w1, Mx), alert_mode(Mx)
+        ; av_mode(s1, My), alert_mode(My) )
+    ->  Style = [bold, red]
+    ;   Style = [dim]
+    ).
+
+alert_mode(hunt).
+alert_mode(raid).
+alert_mode(intercept).
+alert_mode(escape).
 
 status_line :-
     (   game_over(R)
@@ -1608,7 +1749,7 @@ status_line :-
 status_plan :-
     (   plan(P), plan_source(Src), P \== []
     ->  length(P, N),
-        format("  [plan] ~w step(s) from ~w: ~w~n", [N, Src, P])
+        hi([dim], "  [plan] ~w step(s) from ~w: ~w~n", [N, Src, P])
     ;   ( game_over(_) -> true
         ; writeln('  [plan] the joint plan is used up; the adversaries will plan again')
         )

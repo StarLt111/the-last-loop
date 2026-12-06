@@ -21,10 +21,11 @@ repository. Numbers are estimates, not marks; they exist to rank the remaining w
 | complex inventory (lists) | `inventory/1` list, `select/3` removal, weight fold, 4 kg capacity | met |
 | randomness / uncertainty | weighted random events, random patrol targets, seeded | met |
 | arithmetic over the KB | power economy, score formula, weight sums | met |
-| decent interface | drawn 15×50 map, status line, `look`, `history` | met, text only |
+| decent interface | drawn 15×50 map, status line, `look`, `history`; since 1.2.0 painted per character (`paint/1`/`cell_style/2`/`esc_open/1`) with a status line that turns red while either car hunts | met, coloured text, no web UI |
 
-**Estimate: 26–28 / 30.** The two lost points are interface ambition (no web UI) and the
-complexity of the inventory (one capacity dimension).
+**Estimate: 26.5–28 / 30.** The two lost points are interface ambition (no web UI) and the
+complexity of the inventory (one capacity dimension). The colour layer closed the weakest
+part of the first one.
 
 ## 3. (b)(a) Plan executions — 20
 

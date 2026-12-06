@@ -59,6 +59,25 @@ NOTES_11 = """## The Last Loop 1.1.0 / 末班环线 1.1.0
 Full notes: https://github.com/StarLt111/the-last-loop/blob/main/CHANGELOG.md
 """
 
+
+NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
+
+**Added / 新增**
+- colour in the interface: you are a green `@`, the Warden a red `W`, the Scavenger a magenta `S`,
+  a welded track a yellow `x`; the whole status line turns red while either car hunts, and the
+  ending is green or red. `colour(on).` / `colour(off).` and `LASTLOOP_COLOR` control it.
+- `dev/render_ansi.py` renders a captured ANSI session to PNG; `dev/vt_probe.py` proves what a
+  console actually does with an escape sequence.
+
+**Changed / 变更**
+- the game writes the escape sequences itself instead of calling `ansi_format/3`, which stays
+  silent unless SWI already believes the stream is a terminal. Colour is only switched on where
+  the terminal is known to understand it, so `cmd.exe` and redirected output stay plain.
+
+**Fixed / 修复**
+- the status line no longer starts with a newline inside the coloured span.
+"""
+
 NOTES_111 = """## The Last Loop 1.1.1 / 末班环线 1.1.1
 
 **Changed / 变更**
@@ -111,6 +130,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.2.0', '1.2.0 - a painted interface / 界面着色', NOTES_120, tk)
     create('v1.1.1', '1.1.1 - the transcript now shows all five actions / transcript 覆盖全部动作', NOTES_111, tk)
     create('v1.1.0', '1.1.0 - tolerant rules and fixed demonstrations / 容错与固定演示', NOTES_11, tk)
     create('v1.0.0', '1.0.0 - first complete submission / 首个完整版本', NOTES_10, tk)

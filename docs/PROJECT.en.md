@@ -47,7 +47,7 @@ Packaging: `python tools/package_zip.py --programme CS --group 1`.
 | inventory as lists | `take/1`, `drop/1`, `challenge` | `inventory/1` holds a list of atoms, `select/3` removes the middle element, `inventory_weight/2` folds with `foldl/4` and compares against `capacity/1` |
 | arithmetic | `compute_score/1`, `setback/1`, cost table | power spent per action, score from power and turns minus strikes, weight sums |
 | randomness | `random_event/0`, `warden_target/1` | three weighted events per turn (weld, debris, battery) plus random patrol targets, all driven by `set_rand`/`seed/1` |
-| interface | `map/0`, `look/0`, `status_edge/0`, `history/0` | the map is *drawn* on a 15×50 canvas with `edge_cells/4` + `place_label/5`, not hardcoded |
+| interface | `map/0`, `look/0`, `status_edge/0`, `history/0` | the map is *drawn* on a 15×50 canvas with `edge_cells/4` + `place_label/5`, not hardcoded; since 1.2.0 it is painted per character (`paint/1` + `cell_style/2` + `esc_open/1`) and the status line turns red while either car hunts (`status_style/1`) |
 
 ### (b)(a) Plan executions — 20 marks
 
@@ -113,3 +113,6 @@ gaps are closed).
 |---|---|
 | 2026-12-06 | first version, after the game could be played end to end |
 | 2026-12-07 | 1.1.0: difficulty tiers, four fixed demonstrations, `clear/2`, `challenge`, survivable seizures |
+| 2026-12-07 | 1.1.1: three real sessions in the transcript, so all five PDDL actions are visible |
+| 2026-12-07 | 1.2.0: colour layer (`hi/3`, `paint/1`, `status_style/1`), `colour(on/off).`, `LASTLOOP_COLOR` |
+| — | known issue: restarting inside a session reseeds and can shift the run by one random event (a few points); a fresh session is bit-for-bit reproducible |

@@ -14,6 +14,8 @@ A text adventure in SWI-Prolog whose two adversaries are driven by a STRIPS plan
 
 ---
 
+![A coloured session](docs/images/session.png)
+
 ## English
 
 ### The game in one paragraph

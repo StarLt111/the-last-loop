@@ -61,6 +61,9 @@ true.
 - `start(win).` `start(lose).` `start(recover).` `start(deadline).` open a fixed
   demonstration; `start(easy).` and friends open a difficulty.
 - `reset_state.` gives a clean second game without printing the banner again.
+- Restarting inside a running session (`easy.`, `demo(win).`, ...) reseeds the dice: a fresh
+  session is bit-for-bit reproducible, a mid-session restart can shift the whole run by one
+  random event (a few points of score).
 - `quit.` leaves the loop.
 
 ## 4. Reading the screen
@@ -91,6 +94,15 @@ The status line under every turn:
 [Turn 4/24 | power 20/28 | load 3/4 kg | at l4 | Warden hunt@l1 | Scavenger raid@l3 | setbacks 0/2]
 ```
 
+Colours: you are a green `@`, the Warden a red `W`, the Scavenger a magenta `S`, a welded
+track a yellow `x`; station numbers are white and the track itself is dim grey. The whole
+status line turns red as soon as either car switches to hunt or raid, and stays dim while
+both are still patrolling. Colour is only switched on where the terminal is known to
+understand ANSI sequences (Windows Terminal, ConEmu, ANSICON, the VS Code terminal, or any
+Unix terminal); a plain `cmd.exe` window stays plain instead of printing garbage. Force it
+with `colour(on).` or by setting `LASTLOOP_COLOR=1` before starting. Redirected output is
+always plain, which is why `transcript.txt` has no escape codes in it.
+
 ## 5. Commands
 
 Every command ends with a full stop. Case does not matter.
@@ -106,6 +118,7 @@ Every command ends with a full stop. Case does not matter.
 | `wait.` | pass a turn (the adversaries still move) | yes | 0 |
 | `use(battery).` | spend a spare battery, +4 power | yes | 0 |
 | `look.` `map.` `status.` `inventory.` `history.` | describe, redraw, report, list, replay | no | 0 |
+| `colour.` `colour(on).` `colour(off).` | report or force the colour setting | no | 0 |
 | `seed(42).` | set the random seed | no | 0 |
 | `easy.` `normal.` `hard.` | change difficulty and restart | no | — |
 | `start(Tag).` `demo(Tag).` | replay a demonstration | no | — |

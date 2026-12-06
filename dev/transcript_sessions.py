@@ -23,6 +23,7 @@ def run(script):
             if line.strip() and not line.startswith('#')]
     env = dict(os.environ)
     env.setdefault('LASTLOOP_PYTHON', r'D:/conda_envs/py312/python.exe')
+    env['LASTLOOP_COLOR'] = '0'      # a transcript is plain text, never escape codes
     proc = subprocess.Popen(
         [SWIPL, '-q', '-f', 'lastloop.pl', '-g', 'start', '-t', 'halt'],
         cwd=GAME, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

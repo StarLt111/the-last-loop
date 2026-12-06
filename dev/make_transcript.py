@@ -18,6 +18,7 @@ cmds = [line.strip() for line in open(script, encoding='utf-8') if line.strip()]
 
 env = dict(os.environ)
 env.setdefault('LASTLOOP_PYTHON', r'D:/conda_envs/py312/python.exe')
+env['LASTLOOP_COLOR'] = '0'          # a transcript is plain text, never escape codes
 
 proc = subprocess.Popen(
     [SWIPL, '-q', '-f', 'lastloop.pl', '-g', 'start', '-t', 'halt'],
