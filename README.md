@@ -44,7 +44,7 @@ Full instructions, command reference, demo scripts and troubleshooting:
 | `adversary_problem.pddl` | baseline problem dumped at start-up |
 | `transcript.txt` | a real, winning session |
 | `report.pdf` / `report.docx` | the course report and its editable source |
-| `docs/` | usage guide and project/compliance notes |
+| `docs/` | usage guide, project/compliance notes and the improvement plan |
 | `dev/` | development scripts (record the transcript, build the report) |
 | `tools/package_zip.py` | builds the `JC4002-...` submission zip |
 | `build/` | runtime output: generated problems and the planner log (not tracked) |
