@@ -14,9 +14,11 @@
 main :-
     test_dir(Dir),
     atomic_list_concat([Dir, '/../lastloop.pl'], Game),
-    atomic_list_concat([Dir, '/test_lastloop.pl'], Tests),
+    atomic_list_concat([Dir, '/test_lastloop.pl'], Rules),
+    atomic_list_concat([Dir, '/test_domain_sync.pl'], Sync),
     load_files(Game, []),
-    load_files(Tests, []),
+    load_files(Rules, []),
+    load_files(Sync, []),
     catch(run_tests,
           Error,
           ( print_message(error, Error),

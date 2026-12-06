@@ -34,7 +34,7 @@ part of the first one.
 | how many PDDL actions | 5, typed STRIPS | met |
 | are they all used | `transcript.txt` holds three sessions: 17 `cruise`, 13 `cut_off`, 6 `seize`, 8 `pounce` and 2 `extract` plan steps, with the weld, the rip and the escape all narrated | met since 1.1.1 |
 | action validation | `legal/1` re-checks every precondition before each step | met |
-| is the validator itself trustworthy? | the key branches (stale position, welded track, `extract` without the fuse) are pinned by the 24 cases in `tests/test_lastloop.pl`; the suite runs in under 0.2 s | met |
+| is the validator itself trustworthy? | the key branches (stale position, welded track, `extract` without the fuse) are pinned by the 24 cases in `tests/test_lastloop.pl`, and 12 more hold `legal/1` against the domain's preconditions over 130 action instances per world; the whole suite runs in under 0.5 s | met |
 | illegal action strategies | plan abandoned, replan, budget | met |
 | "no solution" strategies | three-level goal fallback + reactive BFS | met |
 

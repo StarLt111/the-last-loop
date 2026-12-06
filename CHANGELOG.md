@@ -12,6 +12,34 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-07
+
+### Added
+
+- `tests/pddl_domain.pl`: a small s-expression reader that loads `adversary_domain.pddl` at
+  test time, plus the object alphabet and a precondition evaluator.
+- `tests/test_domain_sync.pl`: twelve cases that enumerate every action instance (130 per
+  world) in five different worlds and assert `legal/1` is true exactly when the domain's
+  precondition holds. The suite goes red if `legal/1` and the PDDL ever drift apart.
+- `README.zh-CN.md`; `README.md` is now English only, with a language switcher at the top.
+
+### Changed
+
+- `legal/1` now checks the actor's type (`av_kind/2`): only the Warden can `cut_off` or
+  `seize`, only the Scavenger can `pounce` or `extract`, matching the domain's `:types`.
+- The test suite is thirty-six cases in six blocks and still finishes in under half a
+  second.
+
+### 中文
+
+- 新增 `tests/pddl_domain.pl`（自带 s-expression 读取器，测试时直接读 `adversary_domain.pddl`）
+  与 `tests/test_domain_sync.pl`（12 个用例，在五个世界里枚举每个动作的全部实例——每个世界
+  130 个——断言"游戏判为合法"与"域的前置条件成立"逐条一致）。
+- `legal/1` 增加类型检查 `av_kind/2`：只有 Warden 能 `cut_off`/`seize`，只有 Scavenger 能
+  `pounce`/`extract`，与域的 `:types` 对齐。
+- README 拆成英文 `README.md` + 中文 `README.zh-CN.md`，顶部有语言切换链接。
+- 测试总数 36 例，仍在半秒内跑完。
+
 ## [1.3.0] — 2026-12-07
 
 ### Added / 新增

@@ -1,0 +1,77 @@
+# 末班环线
+
+<!-- dsh:lang-switcher:start -->
+[English](./README.md) · **简体中文**
+<!-- dsh:lang-switcher:end -->
+
+一个用 SWI-Prolog 写的文字冒险游戏，两个对手由 Prolog 在运行时调用的 STRIPS 规划器
+（pyperplan）驱动。
+
+> **课程作业：** JC4002 知识表示 — Group Assessment 2026/2027。
+> 逐条对照课程要求：[`docs/PROJECT.md`](docs/PROJECT.md)
+
+![一次彩色会话](docs/images/session.png)
+
+### 一段话讲完这个游戏
+
+23:47，末班车已过，变电所一片漆黑。你是夜班巡道员，车停在旧铸件厂（l2）；环线上
+最后一枚备用保险丝放在夜市站台（l4），而它必须用停在车辆段（l3）的绝缘扳手才能装进
+卡座。环线上还有两辆无人维护车：Warden 会焊死轨道、扣押车辆，Scavenger 想把保险丝
+据为己有。每一次移动都耗电，车厢只能装 4 公斤，24 回合后线路关闭。被抓一次只是损失
+保险丝、4 格电和一次失误额度——**允许失误，但额度由难度决定**。
+
+### 快速开始
+
+```bash
+pip install pyperplan                  # 或把 LASTLOOP_VENDOR 指向含 pyperplan/ 的目录
+export LASTLOOP_PYTHON=$(which python) # 只有规划器不在默认解释器里时才需要
+swipl -f lastloop.pl -g start
+```
+
+然后输入 `map.`、`look.`、`drive(l3).`、`take(wrench).`……
+
+必胜路线（10 回合、198 分、可稳定复现）：
+
+```
+clear(l2,l3). drive(l3). take(wrench). clear(l3,l1). drive(l1). clear(l1,l4).
+drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
+```
+
+四个固定演示：`start(win)`（胜，198 分）、`start(lose)`（保险丝被带走，25 分）、
+`start(recover)`（被抢一次仍通关，162 分）、`start(deadline)`（原地不动超时，5 分）。
+`easy.` / `normal.` / `hard.` 改变容错额度。
+
+完整说明、命令表、演示脚本与排错：[`docs/USAGE.md`](docs/USAGE.md)。
+
+### 目录
+
+| 路径 | 说明 |
+|---|---|
+| `lastloop.pl` | 游戏本体（入口 `start/0`） |
+| `adversary_domain.pddl` | 带类型的 STRIPS 域，5 个动作 |
+| `adversary_problem.pddl` | 开局导出的基线问题文件 |
+| `transcript.txt` | 一次真实通关记录 |
+| `report.pdf` / `report.docx` | 课程报告及其可编辑源文件 |
+| `docs/` | 使用文档、课程对照、改进计划 |
+| `dev/` | 开发脚本（录 transcript、生成报告、扫描种子） |
+| `tests/` | `plunit` 回归测试（`swipl -q tests/run_tests.pl`） |
+| `tools/package_zip.py` | 生成 `JC4002-...` 提交用 zip |
+| `build/` | 运行时产物：动态 problem 与规划器日志（不入库） |
+
+### 测试
+
+```
+swipl -q tests/run_tests.pl
+```
+
+36 个 `plunit` 用例，半秒内跑完，不需要 Python 也不需要规划器。其中 24 个把知识库和
+规则钉住：开局与 reset、列表库存与 4 kg 上限、移动与焊轨、扳手、焊点到期、胜利、三种
+失败、动作校验器、problem 生成。另外 12 个把游戏与它自己的 PDDL 域对照：
+`tests/pddl_domain.pl` 在测试时读取 `adversary_domain.pddl`，把物体上的**全部**动作实例
+枚举一遍，检查"游戏判为合法"与"域的前置条件成立"逐条一致。有任一用例失败脚本就以非零
+码退出，可以直接当打包前的闸门。
+
+### 依赖
+
+SWI-Prolog 9.2.x，Python 3.10+ 与 pyperplan 2.1。没有规划器也能玩，只是两个对手会退化成
+BFS 反应式行为。

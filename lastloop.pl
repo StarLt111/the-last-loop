@@ -85,6 +85,9 @@ item(battery, 1, 'spare battery').
 capacity(4).              % kg the player's car can carry
 % the goods siding at the substation is the only way off the loop
 exit_station(l5).
+/* which machine may do what: the PDDL types say the same thing */
+av_kind(w1, warden).
+av_kind(s1, scavenger).
 
 /* Difficulty presets: power cap, starting power, turn limit, and how many
    setbacks the player survives.  A setback is a seizure the player walks
@@ -1289,21 +1292,26 @@ warden_moves_on(_).
 /* --- legality: an independent re-implementation of the PDDL
        preconditions, used to validate every planned step ------------- */
 legal(cruise(V, From, To)) :-
+    av_kind(V, _),
     av_at(V, From),
     track(From, To),
     \+ sealed(From, To, _).
 legal(cut_off(V, A, B)) :-
+    av_kind(V, warden),
     av_at(V, A),
     track(A, B),
     \+ sealed(A, B, _).
 legal(seize(V, p1, S)) :-
+    av_kind(V, warden),
     av_at(V, S),
     here(S).
 legal(pounce(V, p1, X)) :-
+    av_kind(V, scavenger),
     av_at(V, X),
     here(X),
     player_has_fuse.
 legal(extract(V, X)) :-
+    av_kind(V, scavenger),
     av_at(V, X),
     exit_station(X),
     av_holds(V, fuse).

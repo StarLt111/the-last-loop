@@ -354,7 +354,7 @@ cd TheLastLoop
 ../swipl/bin/swipl.exe -q tests/run_tests.pl     # 或：swipl -q tests/run_tests.pl
 ```
 
-24 个用例分五组：
+36 个用例分六组：
 
 | 组 | 覆盖内容 |
 |---|---|
@@ -363,6 +363,19 @@ cd TheLastLoop
 | `movement` | `drive` 扣 2 电、无轨/焊轨拒动、`clear` 用扳手切焊点、焊点到期自动消失 |
 | `endings` | `restore` 缺扳手失败、成功即 `game_over(won)`、被抓扣一次容错、容错用尽即失败、超时失败 |
 | `planner_side` | `legal/1` 拒绝过时动作、`extract` 需要保险丝、五动作目标、problem 文件内容、同种子重放一致 |
+| `domain_sync` | 12 个用例把 `legal/1` 与 `adversary_domain.pddl` 的前置条件逐条对照 |
+
+`domain_sync` 组是"规则单点"的机器检查：`tests/pddl_domain.pl` 在测试时把域文件读成
+Prolog 数据（自带一个几十行的 s-expression 读取器，不依赖任何外部库），然后把两个对手
+在五个站点上的**全部**动作实例枚举一遍（每个世界 130 个），断言
+
+```
+legal(实例)  <=>  该实例满足域里对应 action 的前置条件
+```
+
+五个世界分别覆盖：开局、玩家手持保险丝、有焊点、Scavenger 手持保险丝、对局已结束。
+如果哪天改了 `legal/1` 却忘了改 PDDL（或反过来），这个组立刻红。可以用"故意改坏
+`legal/1` 再跑"的方式验证它真的会红——把 `\+ sealed(...)` 删掉后会有 3 个用例失败。
 
 不需要 Python 与 pyperplan，整套跑完不到 0.2 秒；用例失败时进程返回非零，可以当打包闸门：
 

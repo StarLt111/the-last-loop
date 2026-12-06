@@ -210,13 +210,29 @@ cd TheLastLoop
 swipl -q tests/run_tests.pl
 ```
 
-Twenty-four tests in five blocks: `world` (fresh facts, a clean `reset_state/0`, the three
+Thirty-six tests in six blocks: `world` (fresh facts, a clean `reset_state/0`, the three
 difficulty settings, scenario seeds), `inventory` (the list, the four-kilogram refusal that
 costs no power, the fuse being pulled out of the middle), `movement` (two power per drive,
 refused tracks, `clear` with the wrench, a weld expiring), `endings` (the win, the three
-losses, the strike budget), and `planner_side` (`legal/1` rejecting a stale step, the goal
-set, the generated problem, same-seed replay). No Python and no planner are involved, the
-suite finishes in under 0.2 s, and the process exits non-zero on failure:
+losses, the strike budget), `planner_side` (`legal/1` rejecting a stale step, the goal
+set, the generated problem, same-seed replay), and `domain_sync` (twelve cases that hold
+`legal/1` and the PDDL preconditions against each other). No Python and no planner are
+involved, the suite finishes in under half a second, and the process exits non-zero on
+failure:
+
+The `domain_sync` block is the machine check behind "one source of truth for the rules".
+`tests/pddl_domain.pl` reads `adversary_domain.pddl` at test time with a small
+s-expression reader (no libraries), then enumerates every action instance over the object
+alphabet - two cars over five stations for `cruise` and `cut-off`, two cars over five
+stations and three stations for `seize`, `pounce` and `extract`, 130 instances per world -
+and asserts, in five different worlds (opening, the player holding the fuse, a welded
+link, the Scavenger holding the fuse, the game over),
+
+```
+legal(Instance)  <=>  the instance satisfies that action's precondition in the domain
+```
+
+If `legal/1` and the domain ever drift apart, that block goes red.
 
 ```bash
 swipl -q tests/run_tests.pl && python tools/package_zip.py

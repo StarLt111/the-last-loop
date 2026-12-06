@@ -35,7 +35,7 @@ Plus five files, all required (a missing file is 0 for the item): `game_name.pl`
 | `report.pdf` | root | 6 pages, 2998 words |
 
 Packaging: `python tools/package_zip.py --programme CS --group 1`.
-Regression tests: `swipl -q tests/run_tests.pl` (24 `plunit` cases, non-zero exit on failure).
+Regression tests: `swipl -q tests/run_tests.pl` (36 `plunit` cases - 24 for the rules, 12 that hold `legal/1` against the PDDL preconditions of every action instance in five worlds; non-zero exit on failure).
 
 ## 3. Compliance, item by item
 

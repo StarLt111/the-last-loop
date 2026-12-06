@@ -380,7 +380,9 @@ para(
 heading('5  Evaluation')
 para(
  'Every code path was exercised. Table 2 summarises five runs, each started from a fresh '
- 'reset_state/0 and checked against the transcript or log the run produced. The winning route '
+ 'reset_state/0 and checked against the transcript or log the run produced. Thirty-six unit '
+ 'tests back it up: twenty-four pin the rules, twelve compare legal/1 with the domain over '
+ 'every action instance. The winning route '
  'is ten turns long and spends two welded '
  'tracks and one recapture on the way; it leaves fourteen units of power, which is what pays for '
  'the slack a player needs - forget the wrench, waste a drive or lose the fuse for good and the '
@@ -401,17 +403,15 @@ para(
  'seconds inside pyperplan: the price of a fresh joint plan whenever the world changes, kept in '
  'check by the staleness test in Section 4.5. Twelve seeds were checked: the same route wins or '
  'loses depending on whether a signal fault welds the night-market link, and none produced an '
- 'exception, a planner hang or an illegal action. The rules themselves are pinned by twenty-four '
- 'unit tests that need neither Python nor the planner.')
+ 'exception, a planner hang or an illegal action.')
 
 # ---- 6
 heading('6  Limitations and Future Work')
 para(
  'The main weakness is that there are two descriptions of the same rules: the PDDL domain and '
- 'the Prolog legal/1 predicate. They agree today, and the plan is validated against the Prolog '
- 'copy, but a change to one has to be mirrored in the other by hand. Deriving legal/1 from the '
- 'domain file, or using the planner only to propose and a single interpreter to decide, would '
- 'remove the duplication. Secondly, the difficulty is knife-edge by design; a novice may lose '
+ 'the Prolog legal/1 predicate. They agree today, and the twelve instance tests keep them '
+ 'honest, but a change to one still has to be mirrored in the other by hand. Secondly, the '
+ 'difficulty is knife-edge by design; a novice may lose '
  'the first game to a weld they did not see coming, and a larger power budget would soften that '
  'without touching the planner. Thirdly, the interface is still text only; the next step is a '
  'web front end over the same knowledge base, which the brief lists as bonus work. Finally, the '
