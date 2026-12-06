@@ -146,15 +146,18 @@ para(
  'pick up the fuse, carry it round the loop and seat it in the substation at l5 - and the fuse '
  'will not seat without the insulated wrench that is lying on the depot platform at l3. Nothing '
  'on the loop is free: every move burns power, the car can carry only four kilograms, and '
- 'midnight closes the line after twenty turns.')
+ 'midnight closes the line after twenty-four turns.')
 para(
  'Two autonomous maintenance cars are still running, and neither of them is on the inspector\'s '
  'side. The Warden welds tracks shut and seizes vehicles; the Scavenger wants the fuse for '
  'itself and will rip it out of the inspector\'s car and leave the loop with it. Both cars are '
  'controlled by a STRIPS planner (pyperplan) that is invoked from Prolog every time the world '
  'moves out from under their plan, so the adversaries are not scripted: they react to where the '
- 'fuse is, to which tracks have been welded, and to each other. A game lasts between eight and '
- 'twenty turns, and there are four ways to end it - one win and three losses.')
+ 'fuse is, to which tracks have been welded, and to each other. A game lasts between ten and '
+ 'twenty-four turns, and there are four ways to end it - one win and three losses. A seizure is '
+ 'not the end of a run: the car is towed back to Central Junction, the fuse drops where it was '
+ 'taken, four units of power are gone and a strike goes on the record, so a mistake costs a lot '
+ 'but does not end the run until the strikes run out.')
 
 # ---- 2
 heading('2  Running the Game')
@@ -175,8 +178,9 @@ para(
  'consulting the file and typing start. Calling reset_state/0 and then start. gives a clean '
  'second game; start/0 itself always resets first, prints the command list and draws '
  'the map. Commands are typed with a full stop, as in drive(l3). or take(fuse).; look, map, '
- 'status, inventory, history and seed(N) are free and do not consume a turn, while drive, '
- 'take, drop, restore and use(battery) do.')
+ 'status, inventory, history, seed(N), easy./normal./hard. and start(Tag) are free and do not '
+ 'consume a turn, while drive, take, drop, restore, clear(A,B), challenge and use(battery) do. '
+ 'start(win|lose|recover|deadline) replays the fixed demonstrations of Section 5.')
 
 # ---- 3
 heading('3  The Prolog Knowledge Base')
@@ -188,9 +192,11 @@ para(
  'that has taken the fuse), sealed/3 (a welded track together with the turn on which the weld '
  'cools), turns/1, energy/1, score/1, game_over/1, plan/1 and plan_ctx/1 (the current joint '
  'plan and the world it was made for), plan_source/1, replans/1, turn_budget/1 and log/1 (the '
- 'event history replayed by history.). Nothing is stored in the Prolog database as a compound '
- 'data structure that has to be unpacked: the state is a flat set of facts, which is what lets '
- 'the planner-facing code read it directly. reset_state/0 retracts all eighteen predicates and '
+ 'event history replayed by history.), plus six facts that parameterise a run (difficulty/1, '
+ 'power_cap/1, turn_limit/1, strike_limit/1, strikes/1, scenario/1). Nothing is stored as a '
+ 'compound '
+ 'data structure: the state is a flat set of facts, which is what lets '
+ 'the planner-facing code read it directly. reset_state/0 retracts all twenty-four predicates and '
  're-asserts the initial world, and it also re-seeds the random number generator, so a fresh '
  'game is bit-for-bit reproducible.')
 
@@ -203,22 +209,22 @@ para(
  'over the list with foldl/4, carrying/2 compares the total with capacity(4) before a take is '
  'allowed, and the drop is refused if the item is not carried. This is why the winning route '
  'has to drop the hand lamp at l4 before picking the fuse up: wrench plus fuse plus lamp is '
- 'five kilograms against a four-kilogram limit. The same fold reports the load in the status '
- 'line and in inventory.')
+ 'five kilograms against a four-kilogram limit.')
 
 heading('3.3  The turn economy', size=11, space_before=8)
 para(
  'Actions are priced by a single table, cost(drive,2), cost(take,1), cost(drop,1), '
- 'cost(restore,1), cost(use,0) and cost(wait,0), and every turn action pays its price out of '
+ 'cost(restore,1), cost(use,0), cost(wait,0), cost(clear,2) and cost(challenge,2), and every '
+ 'turn action pays its price out of '
  'energy/1 before advance_turn/0 runs. advance_turn/0 is the whole game clock: it increments '
  'turns/1, lets welds expire (sealed/3 stores an expiry turn and expire_seals/0 removes the ones '
  'that have cooled), updates the two adversary modes, resets the per-turn replanning budget, '
- 'checks the twenty-turn deadline, then runs the adversary phase, one random event and the '
+ 'checks the twenty-four-turn deadline, then runs the adversary phase, one random event and the '
  'status line. Running out of power is not an instant loss; it is a trap, because a car with no '
  'power can still wait but cannot drive, so the deadline arrives first. Scoring is arithmetic on '
  'the final state: a win is worth 100 plus four points per unit of power left plus three points '
- 'for every turn under the limit (the reference winning run scores 140), while the three losses '
- 'score 25, 15 and 5.')
+ 'for every turn under the limit, minus five per strike on the record (the reference winning run '
+ 'scores 198), while the three losses score 25, 15 and 5.')
 
 heading('3.4  Uncertainty', size=11, space_before=8)
 para(
@@ -228,7 +234,8 @@ para(
  'pack); otherwise nothing happens. The Warden\'s patrol target, when it has no fuse to chase, '
  'is drawn with random_member/2 from the stations it is not standing at. Because the draws go '
  'through SWI-Prolog\'s global random state, seed/1 fixes the dice for a demonstration and '
- 'start/0 always begins from seed 20261206, which is what makes the transcript reproducible.')
+ 'start/0 always begins from seed 9, the seed of the win demonstration, which is what makes '
+ 'the transcript reproducible.')
 
 heading('3.5  The interface', size=11, space_before=8)
 para(
@@ -238,7 +245,7 @@ para(
  'then stamps @ for the player, W for the Warden and S for the Scavenger on top. Welded tracks '
  'are drawn as x. The result is the picture in Figure 1, which is regenerated from the live '
  'state every time it is called, so a player can watch the Warden cut the loop in half. The '
- 'status line under each turn reports turn, power, load, position and both adversary modes; '
+ 'status line under each turn reports turn, power, load, position, both adversary modes and the strikes left; '
  'look/0 describes the platform, its items, the open tracks and who else is standing there; '
  'history/0 replays the event log.')
 
@@ -253,7 +260,7 @@ para(
  'game_over/1 carries the reason, and ending/1 turns it into prose: won (the fuse is seated at '
  'l5 with the wrench in hand), caught (the Warden executed seize next to the player), fuse_lost '
  '(the Scavenger took the fuse and executed extract at the substation siding) and deadline '
- '(turn twenty-one arrived with the loop still dark). The three losses are deliberately not '
+ '(turn twenty-five arrived with the loop still dark). The three losses are deliberately not '
  'contradictory: seize and extract both set game_over/1 at most once because each checks for an '
  'existing reason first, and the deadline check only runs when no other ending has fired.')
 
@@ -350,10 +357,12 @@ para(
  'what forces a new plan. update_modes/0 keeps a small state machine: with the fuse still on a '
  'platform the Warden is in patrol and the Scavenger in forage; the moment the player picks the '
  'fuse up they switch to hunt and raid; if the Scavenger takes the fuse they switch again, to '
- 'intercept and escape. In the transcript the same two cars plan for and(sealed(l4,l5), '
- 'at(s1,l3)), then for and(caught(p1),has-fuse(s1)), and finally, after the fuse is stolen, for '
- 'escaped(s1). The switch is visible to the player ("Warden switches plan: patrol -> hunt") and '
- 'it changes the plan length, the targets and the order of moves.')
+ 'intercept and escape. In the transcript the same two cars first plan for and(sealed(l1,l2), '
+ 'at(s1,l4)), then for and(sealed(l1,l4), at(s1,l4)), then for and(sealed(l4,l5), at(s1,l4)): '
+ 'the Warden shuts a different link each time and the Scavenger walks towards the fuse. Once the '
+ 'fuse is in the player\'s car the goals become caught(p1) and has-fuse(s1), and in the losing '
+ 'run they end as escaped(s1). The switch is visible to the player ("Warden switches plan: '
+ 'patrol -> hunt") and it changes the plan length, the targets and the order of moves.')
 para(
  'Collaboration falls out of the joint goal rather than out of a script: because both adversaries '
  'are planned for in one problem, pyperplan produces plans in which one car\'s move depends on '
@@ -368,28 +377,28 @@ heading('5  Evaluation')
 para(
  'The implementation was exercised on every code path that matters. Table 2 summarises five '
  'runs; each was started from a fresh reset_state/0 and each was checked against the transcript '
- 'or the log that the run produced. The winning route is eight turns long, which leaves one unit '
- 'of power to spare, so the game is genuinely tight: spending one turn on anything unnecessary '
- '(including a single wasted drive) loses it.')
+ 'or the log that the run produced. The winning route is ten turns long and spends two welded '
+ 'tracks and one recapture on the way; it leaves fourteen units of power, which is what pays for '
+ 'the slack a player needs - forget the wrench, waste a drive or lose the fuse for good and the '
+ 'run is lost instead.')
 
 table([
  ['Run', 'Outcome', 'Turns', 'What it exercises'],
- ['wrench, fuse, substation', 'win, score 140', '8/20', 'plan, replan, joint goals, map'],
- ['idle with the fuse at l4', 'caught, score 15', '9/20', 'seize, staleness, replan'],
- ['idle again (seed 6)', 'fuse_lost, score 25', '13/20', 'pounce, extract, mode change'],
- ['twenty waits', 'deadline, score 5', '20/20', 'clock, welds expiring, fallback'],
+ ['clean run (start(win))', 'win, score 198', '10/24', 'joint plans, welds, recapture, map'],
+ ['run after a seizure', 'win, score 166', '11/24', 'setback, strikes, replan, recovery'],
+ ['idle with the fuse', 'fuse_lost, score 25', '9/24', 'pounce, extract, mode change'],
+ ['sit still', 'deadline, score 5', '24/24', 'clock, welds expiring, fallback'],
  ['no planner on the machine', 'still playable', '-', 'reactivity, BFS, degradation'],
 ], widths=[5.0, 3.6, 1.8, 5.6], font_size=8.5)
-caption('Table 2: five runs covering the win, the three losses and the planner-free mode.')
+caption('Table 2: five runs covering two wins, two losses and the planner-free mode.')
 
 para(
- 'Planning costs between 0.44 and 0.53 seconds per call on the machine used here, and a winning '
- 'game makes seven calls, so about three and a half of the eight turns\' worth of wall-clock time '
- 'is spent inside pyperplan. That is the price of asking for a fresh joint plan every time the '
- 'world changes; it is a comfortable price for a turn-based game, and the staleness test in '
- 'Section 4.5 is what keeps it from being paid on every turn. Robustness was checked across '
- 'six random seeds: the same route wins or loses depending on whether a signal fault welds the '
- 'night-market link, which is the intended effect of the uncertainty, and no seed produced an '
+ 'Planning costs between 0.30 and 0.63 seconds per call on the machine used here, and a winning '
+ 'game makes fifteen calls, about five seconds inside pyperplan. That is the price of a fresh '
+ 'joint plan whenever the world changes, and the staleness test in Section 4.5 keeps it from being '
+ 'paid on every turn. Robustness was checked across twelve seeds: the same route wins or loses '
+ 'depending on whether a signal fault welds the night-market link, which is the intended effect of '
+ 'the uncertainty, and no seed produced an '
  'exception, a planner hang or an illegal action.')
 
 # ---- 6
