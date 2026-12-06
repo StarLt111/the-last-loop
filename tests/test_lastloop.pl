@@ -260,9 +260,26 @@ test(a_weld_makes_a_step_illegal, [cleanup(reset_state(normal))]) :-
 
 test(three_goals_are_offered, [cleanup(reset_state(normal))]) :-
     once(goal_candidates(Goals)),
-    Goals = [Joint, WardenOnly, ScavengerOnly],
+    length(Goals, 3),
+    member(Joint, Goals),
     Joint = and(_, _),
-    WardenOnly \== ScavengerOnly.
+    select(Joint, Goals, Singles),
+    Singles = [A, B],
+    A \== B,
+    \+ A = and(_, _),
+    \+ B = and(_, _).
+
+test(the_temper_decides_which_goal_comes_first, [cleanup(reset_state(normal))]) :-
+    forall(
+        member(T, [bold, patient, methodical]),
+        (   retractall(user:temper(w1, _)),
+            assertz(user:temper(w1, T)),
+            once(goal_candidates([First | _])),
+            (   T == methodical
+            ->  \+ First = and(_, _)
+            ;   First = and(_, _)
+            )
+        )).
 
 test(the_problem_writer_lays_out_the_world, [cleanup(reset_state(normal))]) :-
     ensure_problem_dirs,

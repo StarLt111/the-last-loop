@@ -100,10 +100,10 @@ difficulty_setting(hard,   16, 16, 20, 0).
 
 /* Demonstration scenarios: a fixed seed and a fixed opening, so that the
    winning run and the losing run used in the transcript reproduce exactly. */
-scenario_setting(win,       9, normal, 'the clean fuse run').
-scenario_setting(lose,      2, normal, 'take the fuse and sit still').
-scenario_setting(deadline,   6, normal, 'sit still until the loop closes').
-scenario_setting(recover,   12, normal, 'survive a seizure and still win').
+scenario_setting(win, 1, normal, 'the clean fuse run').
+scenario_setting(lose, 2, normal, 'take the fuse and sit still').
+scenario_setting(deadline, 6, normal, 'sit still until the loop closes').
+scenario_setting(recover, 4, normal, 'survive a seizure and still win').
 
 cost(drive,    2).
 cost(take,     1).
@@ -184,6 +184,7 @@ reset_state_(Diff, Seed, Tag) :-
     retractall(strike_limit(_)),
     retractall(turn_limit(_)),
     retractall(scenario(_)),
+    retractall(temper(_, _)),
 
     assertz(difficulty(Diff)),
     assertz(power_cap(Cap)),
@@ -209,7 +210,20 @@ reset_state_(Diff, Seed, Tag) :-
     assertz(replans(0)),
     assertz(turn_budget(2)),
     assertz(planner_stat(calls, 0)),
-    assertz(planner_stat(seconds, 0.0)).
+    assertz(planner_stat(seconds, 0.0)),
+    draw_tempers.
+
+/* Each car gets its own temperament for the game.  It decides which goal the
+   car asks the planner for first and how willing it is to sit still. */
+draw_tempers :-
+    temper_kinds(Kinds),
+    random_member(T1, Kinds),
+    random_member(T2, Kinds),
+    assertz(temper(w1, T1)),
+    assertz(temper(s1, T2)).
+
+temper_kinds([bold, patient, methodical]).
+
 
 /* ------------------------------------------------------------------
    4.  Small utilities
@@ -743,6 +757,7 @@ build_candidate(Dir) :-
     ).
 
 :- dynamic build_warned/0.
+:- dynamic temper/2.
 
 writable_directory(Dir) :-
     catch(make_directory_path(Dir), _, fail),
@@ -1095,7 +1110,7 @@ replan :-
         goal_candidates(Goals),
         (   try_goals(Goals, Outcome)
         ->  (   Outcome == holds
-            ->  note('Every adversary goal already holds; they hold position.', []),
+            ->  idle_round,
                 set_plan([], planner)
             ;   Outcome = actions(Actions, Used),
                 accept_plan(Used, Actions)
@@ -1110,6 +1125,10 @@ replan :-
         fail
     ).
 
+/* The Warden's temper decides which goal it tries first when the joint plan is
+   hard to get: a bold car asks the planner for the joint plan, a patient one is
+   willing to let the Scavenger go first, a methodical one plans its own work
+   before agreeing to cooperate. */
 goal_candidates(Goals) :-
     av_mode(w1, WMode),
     av_mode(s1, SMode),
@@ -1117,8 +1136,26 @@ goal_candidates(Goals) :-
     s1_goal(SMode, G2),
     (   G1 == G2
     ->  Goals = [G1]
-    ;   Goals = [and(G1, G2), G1, G2]
+    ;   temper(w1, T),
+        temper_order(T, Goals0),
+        order_goals(Goals0, G1, G2, Goals)
     ).
+
+temper_order(bold, [joint, own, other]).
+temper_order(patient, [joint, other, own]).
+temper_order(methodical, [own, joint, other]).
+
+order_goals(Order, G1, G2, Goals) :-
+    order_pick(Order, G1, G2, Themes),
+    list_to_set(Themes, Goals).
+
+order_pick([], _, _, []).
+order_pick([K | Ks], G1, G2, [G | Gs]) :-
+    (   K == joint -> G = and(G1, G2)
+    ;   K == own   -> G = G1
+    ;   G = G2
+    ),
+    order_pick(Ks, G1, G2, Gs).
 
 /* try_goals(+Goals, -Outcome).  Outcome is either
       actions(List, Goal) - the planner found work to do,
@@ -1179,7 +1216,7 @@ adversary_phase :-
     (   plan_source(planner)
     ->  plan(P),
         (   P == []
-        ->  note('Both adversaries are exactly where their plan wants them; they wait.', [])
+        ->  idle_round
         ;   execute_round(P, [], _, Rest),
             (   Rest == stale
             ->  note('A planned step is no longer legal; the plan is dropped.', []),
@@ -1202,6 +1239,29 @@ adversary_phase :-
         )
     ;   fallback_round
     ).
+
+/* With nothing left to plan, a car with a temper does not stand still: it
+   sweeps the loop.  The draw is part of the same seeded stream, so a fixed seed
+   still replays bit-for-bit. */
+idle_round :-
+    game_over(_),
+    !.
+idle_round :-
+    (   idle_sweep(w1)
+    ->  true
+    ;   idle_sweep(s1)
+    ->  true
+    ;   note('Both adversaries are exactly where their plan wants them; they wait.', [])
+    ).
+
+idle_sweep(V) :-
+    random_float < 0.55,
+    av_at(V, From),
+    findall(To, ( track(From, To), \+ sealed(From, To, _), \+ av_at(_, To) ), Tos),
+    Tos \== [],
+    random_member(To, Tos),
+    legal(cruise(V, From, To)),
+    apply_action(cruise(V, From, To)).
 
 set_plan_rest(stale) :- set_plan([], none).
 set_plan_rest(Rest) :-
@@ -1741,7 +1801,7 @@ look :-
     capacity(Cap),
     format("  You carry ~w (~w/~w kg).~n", [Inv, W, Cap]).
 
-status :- status_line, status_plan.
+status :- status_line, status_plan, status_temper.
 
 status_edge :-
     blank_line,
@@ -1780,6 +1840,11 @@ status_line :-
     ->  format("  [status] game over (~w)~n", [R])
     ;   status_edge
     ).
+
+status_temper :-
+    temper(w1, T1),
+    temper(s1, T2),
+    format("  Tempers: Warden ~w, Scavenger ~w.~n", [T1, T2]).
 
 status_plan :-
     (   plan(P), plan_source(Src), P \== []

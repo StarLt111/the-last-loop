@@ -34,7 +34,7 @@
 | **A5 ✅** | A5 | `legal/1` 与 PDDL 前置条件逐实例对照（12 例，130 实例/世界） | 关掉"两套规则会漂移"这个报告里自认的弱点 | 已完成（1.4.0） | — |
 | A5 | A5 | 规则单点：`legal/1` 与 PDDL 前置条件一致性 | Plan Executions 的"动作校验"可信度 | 1 h（保守）/ 3 h（重构） | A4 |
 | **A6 ✅** | A6 | 可移植性：`LASTLOOP_BUILD` + `run.sh`/`run.cmd` | 硬条款「跑不起来最多 40 分」 | 已完成（1.5.0） | — |
-| A7 | A7 | 对手决策随机化（同成本计划中随机选一条） | (a) 的"随机性/不确定性" | 1.5 h | — |
+| **A7 ✅** | `temper/2` + `idle_round/0` | 每局抽脾气决定目标顺序，计划用尽时 55% 概率扫线 | (a) 的"对手决策的随机性" | 已完成（1.6.0） | ✅ |
 
 ### A1 · 对局可控性（已完成 2026-12-07）
 
@@ -46,8 +46,8 @@
 1. `difficulty_setting(Easy, 电量上限, 起始电量, 回合上限, 可承受失误)`：
    `easy 32/32/30/3`、`normal 28/28/24/2`、`hard 16/16/20/0`；`easy.`/`normal.`/`hard.` 命令随时换档重开。
 2. `scenario_setting(Tag, Seed, Difficulty, Blurb)` 四套固定演示（种子已实测锁定）：
-   `win`(9) 10 回合 198 分通关；`lose`(2) 拿上保险丝原地不动 → Scavenger 抢走并经 `extract` 离场；
-   `recover`(12) 被 seize 一次仍通关 162 分；`deadline`(6) 一直 `wait.` 撞 24 回合上限。
+   `win`(1) 9 回合 201 分通关；`lose`(2) 拿上保险丝原地不动 → Scavenger 抢走并经 `extract` 离场；
+   `recover`(4) 被 seize 一次仍通关 163 分；`deadline`(6) 一直 `wait.` 撞 24 回合上限。
    `start(win).` / `demo(lose).` 都可以在游戏里直接切；`start.` 默认用 `win` 的种子，
    所以**报告与 `transcript.txt` 里的路线开箱即赢**。
 3. 容错机制 `setback/1`：被抓不再立刻输 —— 保险丝掉回站台、你被拖回 l1、扣 4 电、失误 +1；
@@ -129,7 +129,7 @@ creativity and interest, you may lose points"。我们有地图（达标），�
 
 **验收**：在只读目录下 `./run.sh` 仍能进游戏（日志写到临时目录）。
 
-### A7 · 决策随机化（1.5 h）
+### A7 · 决策随机化 — ✅ 1.6.0 已完成
 
 **为什么**：评分表 (a) 问"是否在对手决策/环境/游戏中引入随机性"。我们现在的随机在**环境**
 （随机事件、巡逻目标），不在**对手决策**。同一世界下 pyperplan 永远给同一条计划，玩家玩两遍
@@ -137,6 +137,14 @@ creativity and interest, you may lose points"。我们有地图（达标），�
 
 **怎么做**：在 `accept_plan/2` 里，若当前世界存在**同成本的多条计划**（例如巡逻目标有几个等价站点），
 随机选一条；或对巡逻目标先 `random_member/2` 再规划（已有），扩展到 `intercept/escape` 模式。
+
+**实际实现（1.6.0）**：没有去比较“同成本计划”（pyperplan 只给一条），而是给每台车抽一个
+`temper`（`bold` / `patient` / `methodical`），由它决定 `goal_candidates/1` 递交给规划器的
+三个目标的顺序；另外计划用尽时不再原地不动，`idle_sweep/1` 以 55% 概率开往相邻开放站点。
+两者都走 SWI 的全局随机流，所以 `start(win).` 这类固定种子仍逐位可复现——只是四套演示的
+种子被重新定成了 1 / 2 / 6 / 4。`tests/test_lastloop.pl` 新增
+`the_temper_decides_which_goal_comes_first`，总数 37 例。
+
 
 **验收**：同一局面连开 5 局，对手前 3 步不完全相同；`seed/1` 仍可复现。
 

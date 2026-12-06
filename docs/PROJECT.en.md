@@ -31,13 +31,14 @@ Plus five files, all required (a missing file is 0 for the item): `game_name.pl`
 | `lastloop.pl` | repository root | entry point `start/0`, prints the command list, draws the map |
 | `adversary_domain.pddl` | root | typed STRIPS, 5 actions |
 | `adversary_problem.pddl` | root | baseline, dumped by `start/0` |
-| `transcript.txt` | root | three real sessions: a 10-turn win (198), a win after a seizure (162) and a loss (25); all five actions appear |
+| `transcript.txt` | root | three real sessions: a 9-turn win (201), a win after a seizure (163) and a loss (25); all five actions appear |
 | `report.pdf` | root | 6 pages, 2998 words |
 
 Packaging: `python tools/package_zip.py --programme CS --group 1`.
 Portability: `LASTLOOP_BUILD` moves every run-time artefact out of the checkout (the generated problems, the pyperplan `.soln` files and `planner.log`), so the game runs from a read-only copy of the source tree; `run.sh` (POSIX) and `run.cmd` (Windows) default it to `<temp>/lastloop-build`. An unusable directory is reported once and the game falls back to `build/`.
+Tempers: each run both cars draw `bold`, `patient` or `methodical`, which decides the order in which the three goals are offered to the planner; a car whose plan is used up sweeps to a neighbouring station with probability 0.55. Both draws come from the global random stream, so a fixed seed stays reproducible.
 
-Regression tests: `swipl -q tests/run_tests.pl` (36 `plunit` cases - 24 for the rules, 12 that hold `legal/1` against the PDDL preconditions of every action instance in five worlds; non-zero exit on failure).
+Regression tests: `swipl -q tests/run_tests.pl` (37 `plunit` cases - 25 for the rules, 12 that hold `legal/1` against the PDDL preconditions of every action instance in five worlds; non-zero exit on failure).
 
 ## 3. Compliance, item by item
 

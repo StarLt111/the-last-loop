@@ -7,10 +7,9 @@ clear(l1,l4).
 drive(l4).
 drop(lamp).
 take(fuse).
-challenge.
-clear(l4,l5).
-drive(l5).
-restore.
+wait.
+wait.
+clear(l1,l4).
 drive(l4).
 take(fuse).
 challenge.

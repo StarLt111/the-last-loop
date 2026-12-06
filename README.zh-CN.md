@@ -33,15 +33,15 @@ export LASTLOOP_PYTHON=$(which python) # 只有规划器不在默认解释器里
 
 然后输入 `map.`、`look.`、`drive(l3).`、`take(wrench).`……
 
-必胜路线（10 回合、198 分、可稳定复现）：
+必胜路线（9 回合、201 分、可稳定复现）：
 
 ```
 clear(l2,l3). drive(l3). take(wrench). clear(l3,l1). drive(l1). clear(l1,l4).
 drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 ```
 
-四个固定演示：`start(win)`（胜，198 分）、`start(lose)`（保险丝被带走，25 分）、
-`start(recover)`（被抢一次仍通关，162 分）、`start(deadline)`（原地不动超时，5 分）。
+四个固定演示：`start(win)`（胜，201 分）、`start(lose)`（保险丝被带走，25 分）、
+`start(recover)`（被抢一次仍通关，163 分）、`start(deadline)`（原地不动超时，5 分）。
 `easy.` / `normal.` / `hard.` 改变容错额度。
 
 完整说明、命令表、演示脚本与排错：[`docs/USAGE.md`](docs/USAGE.md)。
@@ -68,7 +68,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 swipl -q tests/run_tests.pl
 ```
 
-36 个 `plunit` 用例，半秒内跑完，不需要 Python 也不需要规划器。其中 24 个把知识库和
+37 个 `plunit` 用例，半秒内跑完，不需要 Python 也不需要规划器。其中 25 个把知识库和
 规则钉住：开局与 reset、列表库存与 4 kg 上限、移动与焊轨、扳手、焊点到期、胜利、三种
 失败、动作校验器、problem 生成。另外 12 个把游戏与它自己的 PDDL 域对照：
 `tests/pddl_domain.pl` 在测试时读取 `adversary_domain.pddl`，把物体上的**全部**动作实例

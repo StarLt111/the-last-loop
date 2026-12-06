@@ -36,15 +36,15 @@ pointing `LASTLOOP_BUILD` at a directory under the temp area.
 
 Then type `map.`, `look.`, `drive(l3).`, `take(wrench).` …
 
-Winning route (10 turns, 198 points, reproduces exactly):
+Winning route (9 turns, 201 points, reproduces exactly):
 
 ```
 clear(l2,l3). drive(l3). take(wrench). clear(l3,l1). drive(l1). clear(l1,l4).
 drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 ```
 
-The four fixed demonstrations: `start(win)` (win, 198), `start(lose)` (the Scavenger takes
-the fuse, 25), `start(recover)` (survive a seizure and still win, 162), `start(deadline)`
+The four fixed demonstrations: `start(win)` (win, 201), `start(lose)` (the Scavenger takes
+the fuse, 25), `start(recover)` (survive a seizure and still win, 163), `start(deadline)`
 (never leave the platform, 5). `easy.` / `normal.` / `hard.` change the tolerance.
 
 Full instructions, command reference, demo scripts and troubleshooting:
@@ -72,7 +72,7 @@ Full instructions, command reference, demo scripts and troubleshooting:
 swipl -q tests/run_tests.pl
 ```
 
-Thirty-six `plunit` cases, under half a second, no Python and no planner. Twenty-four of
+Thirty-seven `plunit` cases, under half a second, no Python and no planner. Twenty-five of
 them pin the knowledge base and the rules: the fresh world and its reset, the list
 inventory and its four-kilogram limit, movement and welded tracks, the wrench, a weld
 cooling off, the win, the three ways to lose, the action validator and the problem writer.

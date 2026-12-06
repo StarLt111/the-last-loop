@@ -12,8 +12,8 @@ GAME = os.path.dirname(HERE)
 SWIPL = os.path.join(os.path.dirname(GAME), 'swipl', 'bin', 'swipl.exe')
 
 SESSIONS = [
-    ('Session 1 - a clean win (start(win), seed 9)', 'route_win_full.txt'),
-    ('Session 2 - caught once and still won (start(recover), seed 12)', 'route_recover_full.txt'),
+    ('Session 1 - a clean win (start(win), seed 1)', 'route_win_full.txt'),
+    ('Session 2 - caught once and still won (start(recover), seed 4)', 'route_recover_full.txt'),
     ('Session 3 - the Scavenger gets away with the fuse (start(lose), seed 2)', 'route_lose_full.txt'),
 ]
 
@@ -21,11 +21,17 @@ SESSIONS = [
 def run(script):
     cmds = [line.strip() for line in open(os.path.join(HERE, script), encoding='utf-8')
             if line.strip() and not line.startswith('#')]
+    # A leading start(Tag). becomes the command line goal, so every session is a
+    # clean start and no session restarts the game mid-session (a restart would
+    # shift the seeded stream and make the numbers differ from the demo).
+    goal = 'start'
+    if cmds and cmds[0].startswith('start(') and cmds[0].endswith(').'):
+        goal = cmds.pop(0)[:-1]
     env = dict(os.environ)
     env.setdefault('LASTLOOP_PYTHON', r'D:/conda_envs/py312/python.exe')
     env['LASTLOOP_COLOR'] = '0'      # a transcript is plain text, never escape codes
     proc = subprocess.Popen(
-        [SWIPL, '-q', '-f', 'lastloop.pl', '-g', 'start', '-t', 'halt'],
+        [SWIPL, '-q', '-f', 'lastloop.pl', '-g', goal, '-t', 'halt'],
         cwd=GAME, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT, bufsize=0, env=env)
     out, buf = [], b''

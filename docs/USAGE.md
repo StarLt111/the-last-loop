@@ -221,9 +221,9 @@ Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
 
 | 演示 | 命令 | 结果（固定，可直接背下来） |
 |---|---|---|
-| 必胜 | `start(win).` | 10 回合通关，198 分 |
+| 必胜 | `start(win).` | 9 回合通关，201 分 |
 | 必败 | `start(lose).` | 拿上保险丝后原地不动，9 回合后 Scavenger 带走保险丝 |
-| 容错 | `start(recover).` | 被抢一次、抢回来，11 回合仍然通关（162 分） |
+| 容错 | `start(recover).` | 被抢一次、抢回来，12 回合仍然通关（163 分） |
 | 超时 | `start(deadline).` | 一直 `wait.`，24 回合后电路关闭 |
 
 ---
@@ -257,6 +257,19 @@ take(fuse).  drive(l5).  restore.
 结算会给出 `Turns used / Power left / Replans / Planner calls / SCORE`。
 
 ---
+
+### 对手的脾气（1.6.0 起）
+
+每局开始时两台车各抽一个 `temper`，它只改变"先算哪个目标"，不改变规则：
+
+| 脾气 | 先递给规划器的目标 | 观感 |
+|---|---|---|
+| `bold` | 联合计划（两台车一起） | 两车协同包夹，最容易在 l4 前堵住你 |
+| `patient` | 对方的目标 | 一辆车先动、另一辆再跟进 |
+| `methodical` | 自己的目标 | 各打各的，配合松散 |
+
+`status.` 会打印 `Tempers: Warden methodical, Scavenger bold.`；计划用尽的回合，车有 55% 概率
+"扫线"开往相邻站点，所以站着不动的对手也会移动。
 
 ## 7. 演示脚本（答辩用）
 
@@ -368,7 +381,7 @@ cd TheLastLoop
 ../swipl/bin/swipl.exe -q tests/run_tests.pl     # 或：swipl -q tests/run_tests.pl
 ```
 
-36 个用例分六组：
+37 个用例分六组：
 
 | 组 | 覆盖内容 |
 |---|---|

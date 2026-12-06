@@ -32,7 +32,7 @@
 | `lastloop.pl` | 游戏源码，入口 `start/0` | ✅ |
 | `adversary_domain.pddl` | 类型化 STRIPS 域，5 个动作 | ✅ |
 | `adversary_problem.pddl` | 开局自动导出的基线 problem | ✅ |
-| `transcript.txt` | 三段真实会话：10 回合通关（198 分）、被抓一次后通关（162 分）、失败局（25 分）；5 个 PDDL 动作全部被执行 | ✅ |
+| `transcript.txt` | 三段真实会话：9 回合通关（201 分）、被抓一次后通关（163 分）、失败局（25 分）；5 个 PDDL 动作全部被执行 | ✅ |
 | `report.pdf` | 6 页 / 2868 词报告（docx 源同目录） | ✅ |
 | `JC4002-CS-Group-1.zip` | 上述 5 个文件的打包（`tools/package_zip.py` 生成） | ✅ |
 
@@ -51,6 +51,7 @@
 | A7 | 程序要能在不同电脑/系统上跑 | 无绝对路径；规划器后端按 `PATH`/环境变量/`vendor/` 多路探测；缺规划器时降级 | ✅（详见 G4） |
 | A8 | 用 pyperplan 或声明所用工具/版本/PDDL 版本 | pyperplan 2.1 + PDDL 1.2（STRIPS），报告第 2、4 节写明 | ✅ |
 | A9 | （非评分表要求，自加）规则可回归验证 | `tests/test_lastloop.pl` 24 个 `plunit` 用例 + `tests/test_domain_sync.pl` 12 个一致性用例；`swipl -q tests/run_tests.pl` 退出码非零即失败 | ✅ |
+| A12 | 对手不该每局都一样 | `temper/2` 三种脾气决定 `goal_candidates/1` 的候选顺序；计划用尽时 `idle_sweep/1` 以 55% 概率扫线；两者都走全局随机流，固定种子仍可复现 | ✅ |
 | A11 | 换机器 / 只读目录也要能跑（评分表硬条款） | `LASTLOOP_BUILD` 把动态 problem、`.soln`、`planner.log` 全部挪出源码树；`run.sh`/`run.cmd` 默认指到 `<temp>/lastloop-build`；目录不可用时提示一次并退回 `build/` | ✅ |
 | A10 | 动作校验器与 PDDL 域不得各说各话 | `tests/pddl_domain.pl` 在测试时读 `adversary_domain.pddl`，每个世界枚举 130 个动作实例，断言 `legal/1 ⇔ 域前置条件`；五个世界（开局/玩家持保险丝/有焊点/Scavenger 持保险丝/对局结束） | ✅ |
 
@@ -96,8 +97,8 @@
 
 | 会话 | 场景 | 结局 | 出现的动作 |
 |---|---|---|---|
-| 1 | `start(win)` 种子 9 | 10 回合通关，198 分 | `cruise` `cut_off`（焊轨 2 次） `pounce` |
-| 2 | `start(recover)` 种子 12 | 被 Warden 抓一次（`Setback 1 of 2`）后仍通关，162 分 | `cruise` `cut_off` `seize` `pounce` |
+| 1 | `start(win)` 种子 1 | 9 回合通关，201 分 | `cruise` `cut_off`（焊轨 2 次） `pounce` |
+| 2 | `start(recover)` 种子 4 | 被 Warden 抓一次（`Setback 1 of 2`）后仍通关，163 分 | `cruise` `cut_off` `seize` `pounce` |
 | 3 | `start(lose)` 种子 2 | 保险丝被抢并被带离环线，25 分 | `cruise` `cut_off` `pounce` `extract` |
 
 **达成**。

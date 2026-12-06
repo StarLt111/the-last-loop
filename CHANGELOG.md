@@ -12,6 +12,38 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-07
+
+### Added
+
+- **A temper for each car** (`temper/2`, `draw_tempers/0`): every run the Warden and the
+  Scavenger draw `bold`, `patient` or `methodical`, which decides the order in which
+  `goal_candidates/1` offers the planner its three goals - the joint plan first, or the
+  car's own goal first, or the joint plan last. `status.` shows both tempers.
+- **Idle sweeps** (`idle_round/0`, `idle_sweep/1`): a car whose plan is used up no longer
+  stands still; it has a 55% chance of cruising to a neighbouring open station.
+- `tests/test_lastloop.pl`: `the_temper_decides_which_goal_comes_first`.
+
+### Changed
+
+- The four fixed demonstrations were re-pinned after the new draws moved the random stream:
+  `win` seed 1 (9 turns, 201), `lose` seed 2 (9 turns, 25), `recover` seed 4 (12 turns, 163),
+  `deadline` seed 6 (24 turns, 5).
+- `three_goals_are_offered` no longer assumes that the joint goal comes first.
+- `transcript.txt` regenerated: every session is now a clean start, so its scores match the
+  demonstrations exactly (201 / 163 / 25).
+
+### 中文
+
+- **每台车抽一个脾气**（`temper/2`、`draw_tempers/0`）：`bold` 先算联合计划、`patient` 先算别人
+  的目标、`methodical` 先算自己的目标，决定 `goal_candidates/1` 交给规划器的三个目标的顺序；
+  `status.` 里能看到两台车的脾气。
+- **扫线**（`idle_round/0`、`idle_sweep/1`）：计划用尽的车不再原地不动，有 55% 概率开往相邻的
+  开放站点，计划用尽的回合也有事发生。
+- 四套固定演示重新定种：`win` 种子 1（9 回合 201 分）、`lose` 种子 2（9 回合 25 分）、
+  `recover` 种子 4（12 回合 163 分）、`deadline` 种子 6（24 回合 5 分）。
+- 重新生成 `transcript.txt`：每段都是干净启动，分数与演示完全一致（201 / 163 / 25）。
+
 ## [1.5.0] — 2026-12-07
 
 ### Added

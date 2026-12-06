@@ -195,9 +195,9 @@ para(
  'cools), turns/1, energy/1, score/1, game_over/1, plan/1 and plan_ctx/1 (the current joint '
  'plan and the world it was made for), plan_source/1, replans/1, turn_budget/1 and log/1 (the '
  'event history replayed by history.), plus six facts that parameterise a run (difficulty/1, '
- 'power_cap/1, turn_limit/1, strike_limit/1, strikes/1, scenario/1). Nothing is stored as a '
+ 'power_cap/1, turn_limit/1, strike_limit/1, strikes/1, scenario/1). Nothing is a '
  'compound '
- 'structure: the state is a flat set of facts, which the planner-facing code reads '
+ 'structure: the state is a flat set of facts the planner-facing code reads '
  'directly. reset_state/0 retracts all twenty-four predicates and '
  're-asserts the initial world, and it also re-seeds the random number generator, so a fresh '
  'game is bit-for-bit reproducible.')
@@ -222,21 +222,22 @@ para(
  'turns/1, lets welds expire (sealed/3 stores an expiry turn and expire_seals/0 removes the ones '
  'that have cooled), updates the two adversary modes, resets the per-turn replanning budget, '
  'checks the twenty-four-turn deadline, then runs the adversary phase, one random event and the '
- 'status line. Running out of power is not an instant loss; it is a trap, because a car with no '
+ 'status line. Running out of power is not an instant loss but a trap: a car with no '
  'power can still wait but cannot drive, so the deadline arrives first. Scoring is arithmetic on '
  'the final state: a win is worth 100 plus four points per unit of power left plus three points '
  'for every turn under the limit, minus five per strike on the record (the reference winning run '
- 'scores 198), while the three losses score 25, 15 and 5.')
+ 'scores 201), while the three losses score 25, 15 and 5.')
 
 heading('3.4  Uncertainty', size=11, space_before=8)
 para(
- 'Chance enters in two places. Every turn draws random_float/1 once and, below 0.12, welds a '
+ 'Chance enters in four places. Each car draws a temper per run, and a car whose plan is used '
+ 'up sweeps on with probability 0.55. Every turn draws random_float/1 once and, below 0.12, welds a '
  'randomly chosen open track shut for three turns (a signal fault); below 0.24 it takes a unit '
  'of power away (track debris); below 0.32 it restores two units once (a forgotten battery '
  'pack); otherwise nothing happens. The Warden\'s patrol target, when it has no fuse to chase, '
  'is drawn with random_member/2 from the stations it is not standing at. Because the draws go '
  'through SWI-Prolog\'s global random state, seed/1 fixes the dice for a demonstration and '
- 'start/0 always begins from seed 9, the seed of the win demonstration, which is what makes '
+ 'start/0 always begins from seed 1, the seed of the win demonstration, which is what makes '
  'the transcript reproducible.')
 
 heading('3.5  The interface', size=11, space_before=8)
@@ -366,8 +367,8 @@ para(
  'at(s1,l4)), then for and(sealed(l1,l4), at(s1,l4)), then for and(sealed(l4,l5), at(s1,l4)): '
  'the Warden shuts a different link each time and the Scavenger walks towards the fuse. Once the '
  'fuse is in the player\'s car the goals become caught(p1) and has-fuse(s1), and in the losing '
- 'run they end as escaped(s1). The switch is visible to the player ("Warden switches plan: '
- 'patrol -> hunt") and it changes the plan length, the targets and the order of moves.')
+ 'run they end as escaped(s1). The switch is visible and changes the plan '
+ 'length, the targets and the order of moves.')
 para(
  'Collaboration falls out of the joint goal rather than out of a script: because both adversaries '
  'are planned for in one problem, pyperplan produces plans in which one car\'s move depends on '
@@ -381,18 +382,18 @@ para(
 heading('5  Evaluation')
 para(
  'Every code path was exercised. Table 2 summarises five runs, each started from a fresh '
- 'reset_state/0 and checked against the transcript or log the run produced. Thirty-six unit '
- 'tests back it up: twenty-four pin the rules, twelve compare legal/1 with the domain over '
+ 'reset_state/0 and checked against its log. Thirty-seven unit '
+ 'tests back it up: twenty-five pin the rules, twelve compare legal/1 with the domain over '
  'every action instance. The winning route '
- 'is ten turns long and spends two welded '
+ 'is nine turns long and spends two welded '
  'tracks and one recapture on the way; it leaves fourteen units of power, which is what pays for '
  'the slack a player needs - forget the wrench, waste a drive or lose the fuse for good and the '
  'run is lost instead.')
 
 table([
  ['Run', 'Outcome', 'Turns', 'What it exercises'],
- ['clean run (start(win))', 'win, score 198', '10/24', 'joint plans, welds, recapture, map'],
- ['run after a seizure', 'win, score 162', '11/24', 'setback, strikes, replan, recovery'],
+ ['clean run (start(win))', 'win, score 201', '9/24', 'joint plans, welds, recapture, sweeps'],
+ ['run after a seizure', 'win, score 163', '12/24', 'setback, strikes, replan, recovery'],
  ['idle with the fuse', 'fuse_lost, score 25', '9/24', 'pounce, extract, mode change'],
  ['sit still', 'deadline, score 5', '24/24', 'clock, welds expiring, fallback'],
  ['no planner on the machine', 'still playable', '-', 'reactivity, BFS, degradation'],

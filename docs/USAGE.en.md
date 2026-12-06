@@ -158,13 +158,27 @@ Every command ends with a full stop. Case does not matter.
   `wait.` but cannot drive, so the clock usually gets you first.
 - You win by `restore.` at l5 holding the fuse **and** the wrench.
 
+### The tempers (1.6.0)
+
+Each run the two cars draw a temper. It only changes which goal is handed to the planner
+first; the rules never change.
+
+| Temper | Offered first | How it looks |
+|---|---|---|
+| `bold` | the joint plan | the two cars close on you together |
+| `patient` | the other car's goal | one moves, the other follows |
+| `methodical` | its own goal | each car works alone |
+
+`status.` prints `Tempers: Warden methodical, Scavenger bold.` A car whose plan is used up has
+a 55% chance of sweeping to a neighbouring station, so a car with nothing to do still moves.
+
 ## 7. Demonstrations (fixed, repeatable)
 
 | Demo | Command | Outcome |
 |---|---|---|
-| clean win | `start(win).` | 10 turns, 198 points |
+| clean win | `start(win).` | 9 turns, 201 points |
 | loss by theft | `start(lose).` | take the fuse and stand still; the Scavenger pounces and `extract`s at l5 (25) |
-| win after a mistake | `start(recover).` | one seizure survived, 11 turns, 162 points |
+| win after a mistake | `start(recover).` | one seizure survived, 12 turns, 163 points |
 | loss by deadline | `start(deadline).` | `wait.` 24 times (5) |
 
 The winning route, reproducible from a plain `start.`:
@@ -226,7 +240,7 @@ cd TheLastLoop
 swipl -q tests/run_tests.pl
 ```
 
-Thirty-six tests in six blocks: `world` (fresh facts, a clean `reset_state/0`, the three
+Thirty-seven tests in six blocks: `world` (fresh facts, a clean `reset_state/0`, the three
 difficulty settings, scenario seeds), `inventory` (the list, the four-kilogram refusal that
 costs no power, the fuse being pulled out of the middle), `movement` (two power per drive,
 refused tracks, `clear` with the wrench, a weld expiring), `endings` (the win, the three
@@ -278,6 +292,6 @@ build/                   runtime output (generated problems, planner log)
 2. `python -c "import pyperplan"` works, or `vendor/pyperplan` exists.
 3. Start the game: banner, command list and map all appear.
 4. `status.` prints a sane status line.
-5. Run the winning route above; expect `YOU WIN … SCORE: 198`.
+5. Run the winning route above; expect `YOU WIN … SCORE: 201`.
 6. Rename `vendor/pyperplan` temporarily: the game must still run (reactive mode).
 7. Restore it and run `start(lose)`; expect a loss by theft.
