@@ -1,0 +1,6 @@
+status.
+inventory.
+drive(l3).
+look.
+status.
+quit.

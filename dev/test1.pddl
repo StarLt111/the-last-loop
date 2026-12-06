@@ -1,0 +1,16 @@
+(define (problem lastloop-baseline)
+  (:domain lastloop)
+  (:objects
+     l1 l2 l3 l4 l5 - station
+     w1 s1 - av
+     p1 - mv)
+  (:init
+     (link l1 l2) (link l2 l3) (link l3 l1)
+     (link l1 l4) (link l4 l5) (link l5 l1)
+     (clear l1 l2) (clear l2 l3) (clear l3 l1)
+     (clear l1 l4) (clear l4 l5) (clear l5 l1)
+     (at p1 l2)
+     (at w1 l3)
+     (at s1 l5)
+     (fuse-at l4))
+  (:goal (and (at w1 l1) (at s1 l4))))

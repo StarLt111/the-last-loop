@@ -1,0 +1,14 @@
+seed(6).
+drive(l3).
+take(wrench).
+drive(l1).
+wait.
+wait.
+wait.
+drive(l4).
+drop(lamp).
+take(fuse).
+wait.
+wait.
+wait.
+wait.

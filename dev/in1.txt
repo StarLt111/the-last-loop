@@ -1,0 +1,6 @@
+help.
+map.
+look.
+status.
+inventory.
+quit.

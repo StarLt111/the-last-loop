@@ -1,0 +1,22 @@
+
+  
+  
+           [l2] @                       -[l4]
+           | ---                     --- |
+           |    ---               ---    |
+           |       ---         ---       |
+           |          ---   ---          |
+           |             -[l1]  W        |
+           |          ---   ---          |
+           |       ---         ---       |
+           |    ---               ---    |
+           | ---                     --- |
+           [l3]   S                     -[l5]
+  
+  
+  [l1] Central Junction    [l2] Old Foundry    [l3] Depot
+  [l4] Night Market        [l5] Substation
+  Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
+  @ you   W Warden   S Scavenger   xxx welded / closed track
+  You are at l2 with 14 power.
+

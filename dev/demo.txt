@@ -1,0 +1,13 @@
+map.
+status.
+drive(l3).
+take(wrench).
+status.
+drive(l1).
+look.
+drive(l4).
+drop(lamp).
+take(fuse).
+inventory.
+drive(l5).
+restore.

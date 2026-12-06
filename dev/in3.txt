@@ -1,0 +1,6 @@
+take(wrench).
+drive(l1).
+take(battery).
+drive(l4).
+look.
+quit.
