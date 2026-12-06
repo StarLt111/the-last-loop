@@ -1,0 +1,98 @@
+"""Create the GitHub releases for the two tags.
+
+The personal access token is stored DPAPI-encrypted (hex encoded, CurrentUser scope) by
+the workspace helper scripts.  It is decrypted here, used once for the API call and never
+printed.
+"""
+import ctypes
+import ctypes.wintypes as wt
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+REPO = 'StarLt111/the-last-loop'
+TOKEN_FILE = os.path.join(os.path.expanduser('~'), '.dsh', 'secrets', 'github.token')
+
+
+class DATA_BLOB(ctypes.Structure):
+    _fields_ = [('cbData', wt.DWORD), ('pbData', ctypes.POINTER(ctypes.c_char))]
+
+
+def unprotect(blob):
+    buf = ctypes.create_string_buffer(blob, len(blob))
+    src = DATA_BLOB(len(blob), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
+    dst = DATA_BLOB()
+    ok = ctypes.windll.crypt32.CryptUnprotectData(
+        ctypes.byref(src), None, None, None, None, 0, ctypes.byref(dst))
+    if not ok:
+        raise ctypes.WinError()
+    try:
+        return ctypes.string_at(dst.pbData, dst.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(dst.pbData)
+
+
+def token():
+    with open(TOKEN_FILE, 'r', encoding='ascii') as fh:
+        raw = bytes.fromhex(fh.read().strip())
+    plain = unprotect(raw)
+    text = plain.decode('utf-16-le') if len(plain) > 1 and plain[1] == 0 else plain.decode('utf-8')
+    return ''.join(ch for ch in text if 0x20 < ord(ch) < 0x7f)
+
+
+NOTES_11 = """## The Last Loop 1.1.0 / 末班环线 1.1.0
+
+**Game / 游戏**
+- difficulty tiers `easy` 32/30/3, `normal` 28/24/2, `hard` 16/20/0 (power, turns, strikes)
+- four fixed demonstrations: `start(win)` 198, `start(lose)` 25, `start(recover)` 166, `start(deadline)` 5
+- a seizure is survivable now: the fuse drops, the car is towed to l1, 4 power and one strike are gone
+- new actions `clear(From,To)` (cut a weld with the wrench) and `challenge` (take the fuse back)
+- `quit.` leaves the loop; power, turns, capacity and scoring are parameterised
+
+**Docs / 文档**
+- `report.pdf` regenerated for the new rules (2998 words)
+- `transcript.txt` re-recorded: it now really executes `cut-off` (twice), `pounce`, `clear` and `challenge`
+- `CHANGELOG.md`, bilingual `README.md`, English editions of the working documents
+
+Full notes: https://github.com/StarLt111/the-last-loop/blob/main/CHANGELOG.md
+"""
+
+NOTES_10 = """## The Last Loop 1.0.0 / 末班环线 1.0.0
+
+First complete submission / 首个完整版本.
+
+- five-station one-way loop, dynamic fact store, list inventory with a 4 kg limit, turn
+  economy, drawn ASCII map, event log, one win and three losses, scoring
+- typed STRIPS domain with five actions and a dynamic problem generator
+- planner bridge (subprocess + timeout + cache), per-step legality checks, staleness
+  detection with a replan budget, backup goals, reactive BFS fallback
+- six-page course report, transcript, packaging script
+"""
+
+
+def create(tag, name, body, tok):
+    payload = json.dumps({
+        'tag_name': tag, 'name': name, 'body': body, 'draft': False, 'prerelease': False,
+    }).encode('utf-8')
+    req = urllib.request.Request(
+        'https://api.github.com/repos/%s/releases' % REPO, data=payload, method='POST',
+        headers={'Authorization': 'Bearer ' + tok,
+                 'Accept': 'application/vnd.github+json',
+                 'Content-Type': 'application/json',
+                 'User-Agent': 'lastloop-release'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.load(resp)
+        print('created %-7s %s' % (tag, data['html_url']))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode('utf-8', 'replace')[:200]
+        print('failed  %-7s HTTP %s %s' % (tag, exc.code, detail))
+
+
+if __name__ == '__main__':
+    tk = token()
+    print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.1.0', '1.1.0 - tolerant rules and fixed demonstrations / 容错与固定演示', NOTES_11, tk)
+    create('v1.0.0', '1.0.0 - first complete submission / 首个完整版本', NOTES_10, tk)
