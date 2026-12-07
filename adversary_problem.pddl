@@ -26,5 +26,5 @@
      (exit l5)
      (fuse-at l4)
   )
-  (:goal (and (sealed l5 l1) (at s1 l4)))
+  (:goal (and (sealed l1 l4) (at s1 l4)))
 )

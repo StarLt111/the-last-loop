@@ -893,10 +893,14 @@ planner_env(Env) :-
     ;   vendor_dirs(G, 4, Dirs)
     ),
     include(exists_directory, Dirs, Found),
+    % PYTHONHASHSEED=0 makes pyperplan pick the same plan for the same
+    % problem in every process; without it the search order varies with the
+    % hash randomisation and two identical worlds can produce two plans.
+    Base = ['PYTHONHASHSEED' = '0'],
     (   Found == []
-    ->  Env = []
+    ->  Env = Base
     ;   atomic_list_concat(Found, ';', Path),
-        Env = ['PYTHONPATH' = Path]
+        Env = ['PYTHONPATH' = Path | Base]
     ).
 
 vendor_dirs(_, 0, []) :- !.
@@ -1108,7 +1112,8 @@ replan :-
     ->  spend_budget,
         update_modes,
         goal_candidates(Goals),
-        (   try_goals(Goals, Outcome)
+        (   try_goals(Goals, Outcome),
+            Outcome \== none
         ->  (   Outcome == holds
             ->  idle_round,
                 set_plan([], planner)

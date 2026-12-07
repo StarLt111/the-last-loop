@@ -78,6 +78,24 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_161 = """## The Last Loop 1.6.1 / 末班环线 1.6.1
+
+### Fixed / 修复
+
+- `replan/0` failed silently when no goal could be planned: the "the adversaries improvise"
+  notice never printed and the fallback was never set. Fixed.
+  规划器无解或缺失时 `replan/0` 静默失败，既不提示也不切 fallback。已修复。
+- Plans were not reproducible: pyperplan's search order depends on Python hash randomisation.
+  `PYTHONHASHSEED=0` is now pinned. 计划不再受哈希随机化影响，同一命令三次结果一致。
+
+### Changed / 变更
+
+- `docs/ASSESSMENT.md` / `.en.md`: a line-by-line check against the brief with evidence.
+  合规核对文档重写为评分表逐条核对（附证据）。
+
+**Full changelog / 完整更新日志:** https://github.com/StarLt111/the-last-loop/blob/main/CHANGELOG.md
+"""
+
 NOTES_160 = """## The Last Loop 1.6.0 / 末班环线 1.6.0
 
 ### The adversaries stop playing the same game every run / 对手不再每局一模一样
@@ -240,6 +258,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.6.1', '1.6.1 - honest re-planning and reproducible plans / 可复现的计划', NOTES_161, tk)
     create('v1.6.0', '1.6.0 - adversaries with tempers / 对手的脾气', NOTES_160, tk)
     create('v1.5.0', '1.5.0 - run-time files leave the checkout / 运行产物离开源码树', NOTES_150, tk)
     create('v1.4.0', '1.4.0 - the rules and the domain agree / 规则与域互相校验', NOTES_140, tk)

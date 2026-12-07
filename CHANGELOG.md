@@ -12,6 +12,38 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-12-07
+
+### Fixed
+
+- **`replan/0` no longer fails silently.** When `try_goals/2` returned `none` - no planner on
+  the machine, or all three goal candidates unsolvable - the inner if-then-else only handled
+  `holds` and `actions/2`, so the predicate failed without printing the "the adversaries
+  improvise" notice and without setting the fallback source. A guard `Outcome \== none` fixes
+  both; the message now prints once per turn and the game degrades to `fallback_round/0` as
+  the report describes.
+- **Plans are now reproducible.** pyperplan's search order depends on Python hash
+  randomisation, so the same world could yield different plans (and therefore a different
+  execution order) on two runs. `planner_env/1` now pins `PYTHONHASHSEED=0`; three runs of
+  the same command produce identical plans and identical output once timings are stripped.
+
+### Changed
+
+- `docs/ASSESSMENT.md` / `.en.md` rewritten as a line-by-line check against the brief, with
+  the evidence for each question and the current score estimate.
+- Report: "retracts all twenty-four predicates" corrected (27 calls, 23 predicates listed),
+  and §4.1 now states the PDDL version (1.2).
+
+### 中文
+
+- **修复 `replan/0` 静默失败**：规划器缺失或三个候选目标全无解时，`try_goals/2` 返回 `none`，
+  而 `replan/0` 的内层 if-then-else 只处理 `holds` 和 `actions/2`，于是既不打印
+  "the adversaries improvise" 也不设置 `fallback` 来源。加 `Outcome \== none` 守卫后两条都成立。
+- **修复计划不可复现**：pyperplan 的搜索顺序受 Python 哈希随机化影响，同一个世界两次运行可能
+  给出不同计划。`planner_env/1` 现在固定 `PYTHONHASHSEED=0`，同一命令三次的计划完全一致。
+- `docs/ASSESSMENT.md` / `.en.md` 改写为对评分表逐条核对（每条附证据与估分）。
+- 报告："retracts all twenty-four predicates" 修正；§4.1 补上 PDDL 版本（1.2）。
+
 ## [1.6.0] — 2026-12-07
 
 ### Added

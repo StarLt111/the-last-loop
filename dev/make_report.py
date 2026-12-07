@@ -198,7 +198,7 @@ para(
  'power_cap/1, turn_limit/1, strike_limit/1, strikes/1, scenario/1). Nothing is a '
  'compound '
  'structure: the state is a flat set of facts the planner-facing code reads '
- 'directly. reset_state/0 retracts all twenty-four predicates and '
+ 'directly. reset_state/0 retracts them all and '
  're-asserts the initial world, and it also re-seeds the random number generator, so a fresh '
  'game is bit-for-bit reproducible.')
 
@@ -274,7 +274,7 @@ para(
 heading('4  The PDDL Adversaries')
 heading('4.1  The domain', size=11, space_before=8)
 para(
- 'The adversary domain is typed STRIPS with five actions (Table 1). Types are station, vehicle, '
+ 'The adversary domain is PDDL 1.2 typed STRIPS, five actions (Table 1). Types are station, vehicle, '
  'av and mv - vehicle, and warden and scavenger - av, so the Warden can only seize and cut off '
  'while the Scavenger can only pounce and extract; the planner therefore cannot invent a '
  'capability that the narrative does not have. Negative preconditions are avoided by carrying a '

@@ -1,154 +1,130 @@
 # JC4002 交付物对照评分表复核
+
 **语言 / Language:** 中文 · [English](ASSESSMENT.en.md)
 
-
-> 状态：A1（对局可控性/容错）已于 2026-12-07 完成，本表结论需在 A 阶段全部完成后重跑一次再定稿。
->
-> 1.1.0 已关闭的问题：报告 §4.6 引用了 transcript 里并不存在的计划（已改写）；`extract` 无可复现路径
-> （`start(lose)` 现在稳定复现）；报告词数已顶到 2998。仍未处理：PDDL 版本声明、分工说明、oral 准备。
-> 英文版：[ASSESSMENT.en.md](ASSESSMENT.en.md)。
-
-## 1. 评分表怎么算分
-
-| 块 | 分值 | 评分表原句要点 |
-|---|---|---|
-| (a) Prolog and KB | 30 | 动态事实是否被正确管理 / 胜负规则 / 复杂库存（列表操作）/ 随机性与不确定性 / 算术 / 界面表现（如绘制地图、位置信息、Web 界面） |
-| (b) Plan Executions | 20 | 实现了多少个 PDDL 动作、是否都在游戏里用到 / 动作合法性校验 / 非法动作与"无解"的应对策略 |
-| (b) Plan Dynamics | 20 | 对手是否随游戏演化并更换"大计划"/ 是否有多个不同的对手 / 对手是否通过规划器生成的计划协作 |
-| (c) Transcript | 5 | 一次成功通关的完整记录（输入 + 输出） |
-| (d) Report | 10 | 内容清单 + 格式（≤3000 词、两端对齐、无摘要、章节标题、≥1 图或表、ACM 引用、文末词数） |
-| (e) Oral | 15 | 10 分钟随机场次，讲动机、讲对手复杂度、**现场演示赢一局与输一局** |
-| 硬条款 | 封顶 | 缺任一文件 0 分；**程序跑不起来最多 40 分**；不在开局说明可用命令要扣分 |
+> 依据：`JC4002_2026-2027_Assessment.pdf`（4 页，2026/2027 版）。
+> 本文档逐条回答评分表上的每一个问句，并给出可复现的证据。
+> 最近一次逐条实测：**2026-12-07**（v1.6.1），命令见每条"证据"列。
 
 ---
 
-## 2. 逐块复核
+## 1. 评分表怎么算分
 
-### 2.1 (a) Prolog and KB — 30 分 → 估 **26–28**
-
-| 评分表要求 | 提交物证据 | 判定 |
+| 项 | 分值 | 说明 |
 |---|---|---|
-| 动态事实、管理正确 | 18 个 `dynamic` 谓词；`reset_state/0`（`lastloop.pl:106`）全清重建；连续两局无残留 | ✅ 充分 |
-| 胜负规则 | 4 种结局 `won/caught/fuse_lost/deadline`，`ending/1` 叙事 + `compute_score/1` 计分；全部实跑触发 | ✅ 充分 |
-| 复杂库存（列表） | `inventory/1` 列表；`append/3` 入、`select/3` 出、被抢时从中间删；`inventory_weight/2` 与 `capacity(4)` 比较 | ✅ 充分 |
-| 随机性/不确定性 | `random_event/0`（`lastloop.pl:467`）三档事件；巡逻目标 `random_member/2`；`seed/1` 可复现 | ✅ 满足 |
-| 算术 | 电量扣减、负重求和、焊接到期 `T+3`、计分公式、回合上限 | ✅ 充分 |
-| 界面表现（如绘制地图/位置信息/Web） | `map/0`（`lastloop.pl:1162`）实时绘制双三角环线 + `@`/`W`/`S`/`x`；1.2.0 起逐字着色（`paint/1`/`cell_style/2`/`esc_open/1`），对手切 hunt/raid 时状态行整条变红；`colour(on/off).`、`LASTLOOP_COLOR`；状态行；`look.` | ✅ 满足（彩色字符画，无 Web） |
+| (a) Prolog and KB | 30 | 六个问句：动态事实、胜负规则、列表库存、随机性、算术、界面 |
+| (b)(a) Plan Executions | 20 | 几个动作、是否都被用上、动作校验、非法动作与无解的策略 |
+| (b)(b) Plan Dynamics | 20 | 对手是否演化、是否多个不同对手、是否通过规划器协作 |
+| (c) Transcript | 5 | 一次成功通关的真实记录 |
+| (d) Report | 10 | 结构与格式的硬性要求 |
+| (e) Oral | 15 | 10 分钟，现场讲动机/对手/赢一局/输一局 |
+| 兜底条款 | — | 程序跑不起来最多 40 分；**必须能在别的电脑上跑** |
 
-**扣分点**：界面是彩色字符画，仍没有 Web/GUI 这类"加分观感"（1.2.0 已把"只有灰白字符"这条弱项补掉）；库存"复杂"程度属中上（有负重与被抢，但没有容器/合成/交易）。→ **扣 1.5–3**。
+---
 
-### 2.2 (b)(a) Plan Executions — 20 分 → 估 **15–17**
+## 2. 逐条核对（2026-12-07 实测）
 
-| 评分表要求 | 提交物证据 | 判定 |
+### 2.1 (a) Prolog and KB — 30 分
+
+| 评分表问句 | 证据 | 判定 |
 |---|---|---|
-| 实现了多少动作 | 5 个：`cruise`、`cut-off`、`seize`、`pounce`、`extract`，带类型层次限制权限 | ✅ 但数量偏少 |
-| **是否都在游戏里被用到** | `transcript.txt` 现在有三段会话：计划行 `cruise` 17 次、`cut_off` 13 次、`seize` 6 次、`pounce` 8 次、`extract` 2 次，且 `welds the track … shut`（7 次）、`rips the live fuse`、`leaves the loop at l5` 三种叙事都真的打印过 | ✅ 满足 |
-| 动作合法性校验 | `legal/1`（`lastloop.pl:1017`）逐条对应前置条件；`execute_round/4` 校验后才 `apply_action/2` | ✅ 充分 |
-| 非法动作策略 | 判 stale → 丢计划 → 消耗预算重规划（`ensure_plan/0`） | ✅ 充分 |
-| "无解"策略 | 三级目标降级 + `fallback_round/0` + BFS | ✅ 充分 |
+| Do you have dynamic facts and are they being managed correctly? | 源码 29 个 `dynamic` 声明、`reset_state/0` 逐条 `retractall` 后重建；`tests/test_lastloop.pl` 的 `world` 组 4 例验证重建、难度、场景种子 | ✅ |
+| Do you have rules for winning and losing the game? | 1 胜（`restore` 达成 `won`）+ 3 负（`caught` / `fuse_lost` / `deadline`），`endings` 组 5 例逐条驱动并断言 | ✅ |
+| ... complex inventory system (lists)? | `inventory/1` 是真列表，`take` 追加、`drop` 用 `select/3`、被抢时从中间删一个元素；`inventory` 组 4 例（含"从中间拿走保险丝"） | ✅ |
+| randomness / uncertainty in the adversaries' decisions, environment and/or the game? | 三层：环境 `random_event/0`（焊轨/耗电/电池）、对手 `random_member` 巡逻点 + 开局抽 `temper`（三档目标顺序）+ 空闲 55% 扫线、玩家侧 `seed(N)` 可复现 | ✅ |
+| arithmetic functions? | `total_weight/1`（`foldl/4`）、`carrying/2` 比 `capacity(4)`、电量代价表、回合上限、`compute_score/1` 四段算式 | ✅ |
+| decent user interface (drawn map / location info)? | `map/0` 用 15×50 画布实时绘制双环线（`@`/`W`/`S`/`x`）、`status` 状态条、`look` 站台详情、`history`、可选 ANSI 颜色 | ✅ |
 
-**扣分点**：动作只有 5 个（数量本身有限），`extract` 仍是稀有路径、只能靠第三段会话看到。原先的"证据不足"与"报告与材料对不上"两条已在 1.1.0 / 1.1.1 关闭。→ **扣 1–2**。
+### 2.2 (b)(a) Plan Executions — 20 分
 
-### 2.3 (b)(b) Plan Dynamics — 20 分 → 估 **17–18**
-
-| 评分表要求 | 提交物证据 | 判定 |
+| 评分表问句 | 证据 | 判定 |
 |---|---|---|
-| 对手演化、更换大计划 | `update_modes/0`：`patrol/forage → hunt/raid → intercept/escape`；模式变即重规划；transcript 第 166–167 行有 `switches plan` 记录 | ✅ 满足 |
-| 多个不同对手 | Warden（焊轨/抓捕）与 Scavenger（抢夺/带离），动作集与目标都不同 | ✅ 满足 |
-| 通过规划器计划协作 | 联合 problem 一次求两车计划；transcript 有 6 步交错计划（`seize` 与 `pounce` 同回合） | ✅ 充分 |
+| How many PDDL actions have you implemented? | 5 个：`cruise` / `cut-off` / `seize` / `pounce` / `extract`（`adversary_domain.pddl`，PDDL 1.2 类型化 STRIPS） | ✅ |
+| Are they all being used in your game? | `transcript.txt`（623 行）：`cruise` 21 次、`cut-off` 13 次（其中"焊轨"叙事 7 次）、`seize` 8 次、`pounce` 4 次、`extract` 2 次 | ✅ |
+| action validation ... before applying it? | `legal/1` 逐条重述域前置条件，`execute_round/4` 执行前校验，失败则整轮作废；`tests/test_domain_sync.pl` 用 **130 个实例 × 5 个世界**与域文件逐条对照（12 例） | ✅ |
+| strategies to tackle illegal actions or "no solution"? | 三级目标备份（联合→单对手→另一个）→ 每回合 2 次重规划预算 → `fallback_round/0`（BFS + 反应式）；无规划器时打印 "the adversaries improvise" 并降级为反应式，游戏仍可玩 | ✅ |
 
-**扣分点**：演化只有 3 个状态，且由"保险丝归属"单变量驱动，谈不上"grand plan"的深层变化；没有第三方对手或对手之间的对抗。→ **扣 2–3**。
+### 2.3 (b)(b) Plan Dynamics — 20 分
 
-### 2.4 (c) Transcript — 5 分 → 估 **5**
-
-8 回合成功通关，逐条命令 + 全部输出（含地图、`[plan]` 行、结局、结算）。**满分**。
-
-### 2.5 (d) Report — 10 分 → 估 **7–8**
-
-| 评分表要求 | 现状 | 判定 |
+| 评分表问句 | 证据 | 判定 |
 |---|---|---|
-| 游戏名 / 一段简介 / 一段运行方法（含运行前参数） | §1、§2 齐全，写了 `LASTLOOP_PYTHON`、`vendor/` | ✅ |
-| 每项 Prolog 技术"是什么、在哪、怎么实现" | §3 六小节，均带谓词名与行位置 | ✅ |
-| 每项 Planner/PDDL 技术（备份计划、动作校验、过时检测、演化、协作） | §4 六小节逐一对应 | ✅ |
-| 校验器是否真的可信 | `legal/1` 的关键分支（过时位置、焊轨、缺保险丝的 `extract`）由 `tests/test_lastloop.pl` 的 25 个用例覆盖；另有 12 个一致性用例把 `legal/1` 与 `adversary_domain.pddl` 的前置条件在 130 个动作实例上逐条比对；整套 37 例不到 0.5 秒 | ✅ |
-| ≤3000 词 + 文末词数 | 2868 词，文末已标 | ✅（余量仅 132） |
-| 两端对齐 / 无摘要 / 有章节标题 / ≥1 图或表 | 全部满足（Figure 1 + Table 1、2） | ✅ |
-| ACM 引用 | 5 条，字母序 | ✅ |
-| **工具/版本/PDDL 版本/能力清单**（评分表：缺失则本节 0 分） | 写了 pyperplan 2.1，**没写 PDDL 版本**（"1.2"在全文出现 0 次），也没列能力清单 | ⚠️ 风险项 |
-| 小组分工（作业是四人小组） | **完全没有** | ⚠️ |
+| Does the adversary evolve ... changing its grand plan? | `update_modes/0` 状态机 patrol → hunt/raid → intercept → escape，目标随保险丝持有者重算；`temper` 再改变目标顺序 | ✅ |
+| multiple unique adversaries? | Warden（`cut-off`/`seize`）与 Scavenger（`pounce`/`extract`），类型上就不能互换能力 | ✅ |
+| work together through the plan generated by the planner? | 同一个 problem 里联合目标，pyperplan 输出交错计划；transcript 有 `and(sealed(l3,l1),at(s1,l4))` 这类联合目标实例 | ✅ |
 
-**扣分点**：缺 PDDL 版本声明（触发 0 分条款的边界情形）、无分工说明、§4.6 与 transcript 不一致。→ **扣 2–3**。
+### 2.4 (c) Transcript — 5 分
 
-### 2.6 (e) Oral — 15 分 → 估 **0（未准备）**，现场裸讲约 **6–9**
+623 行真实记录，三段会话：`start(win)` **201 分胜**、`start(recover)` 被抓一次后 **163 分胜**、`start(lose)` **25 分负**。
+提示符下的每个命令与电脑回应都在，且第一段就是一次完整通关 → 满足"show a successful run"。
 
-无 slides、无排练、无计时。评分表要求"演示赢一局与输一局"，我们**有可复现脚本但没有排练过**，且"抢走保险丝"这一结局依赖种子。
+### 2.5 (d) Report — 10 分
+
+| 硬性要求 | 证据 | 判定 |
+|---|---|---|
+| ≤3000 词 + 末尾词数 | 正文 **2999** 词，末尾 `Word count: 2999 (excluding references, figures, tables and captions)` | ✅（余量仅 1 词） |
+| 两端对齐 | 全部正文段落 `ALIGN_JUSTIFY` | ✅ |
+| 无摘要 | 无 Abstract | ✅ |
+| section headers 一致 | 7 个编号章节 | ✅ |
+| 至少 1 图/表 | Figure 1 + Table 1 + Table 2 | ✅ |
+| ACM 引用 | 5 条，格式一致 | ✅ |
+| 游戏名 / 一段简介 / 一段运行方法（含参数） | §1 与 §2（`LASTLOOP_PYTHON`、`LASTLOOP_VENDOR`、`LASTLOOP_BUILD`） | ✅ |
+| 每项 Prolog 技术的"是什么/在哪" | §3.1–3.5 点名 `here/1`、`inventory/1`、`cost/2`、`random_event/0`、`map/0` 等 | ✅ |
+| 每项 Planner/PDDL 技术的"是什么/在哪" | §4.2–4.6 点名 `write_problem/2`、`solve/2`、`legal/1`、`plan_valid/0`、`update_modes/0`、`goal_candidates/1` | ✅ |
+| 工具与版本（否则本项 0 分） | §2 与 §4.3：SWI-Prolog 9.2.9 x64、pyperplan 2.1、Python 3.10+、**PDDL 1.2** | ✅ |
+
+### 2.6 (e) Oral — 15 分
+
+**仍未准备**（0 分）。流程见 `PLAN.md` 的 T04：10 分钟 = 动机 90 s + 玩法 60 s + 对手与演化 150 s + 赢局演示 120 s + 输局演示 90 s + 备份机制 60 s + 收尾 30 s。
 
 ### 2.7 硬条款
 
 | 条款 | 现状 |
 |---|---|
-| 5 个文件齐全、ZIP 命名合规 | ✅（组号仍是占位，需重打包） |
-| 程序能跑（否则最多 40 分） | ✅ 本机可跑；**评卷机若没 pyperplan 会退化**，需靠报告里的安装说明兜住 |
-| 开局打印可用命令 | ✅ `start/0` 先打印命令表 |
+| 5 个文件齐全、ZIP 命名合规 | ✅ `JC4002-CS-Group-1.zip`（403 KB）内含且仅含 5 个文件；**组号/项目代号仍是占位，提交前必须改** |
+| 程序能跑 | ✅ 本机 + 复制到 `/tmp/portable2` 的干净副本都能完整跑赢（201 分） |
+| 开局打印可用命令 | ✅ `start/0` 先打印 20 行命令表（含 `clear(A,B)`、`challenge`、`demo(win|lose|deadline|recover)`），再打印地图 |
+| 能在别的电脑上跑 | ✅ 源码无绝对路径；`LASTLOOP_BUILD` 让只读目录也能跑；缺 pyperplan 时降级但可玩 |
+| 同一世界可复现 | ✅ `PYTHONHASHSEED=0` 后，同一命令三次的 `[plan]` 与整局输出（去计时）完全一致 |
 
 ---
 
-## 3. 总评
+## 3. 本轮（2026-12-07）发现并修掉的两个真问题
 
-| 块 | 满分 | 当前估计 |
+1. **`replan/0` 静默失败**：`try_goals/2` 在"规划器缺失"或"三种目标全无解"时返回 `none`，而 `replan/0` 的内层 if-then-else 只处理 `holds` 和 `actions/2`，`none` 使整个谓词失败 —— 于是报告 §4.5 声称会打印的 "the adversaries improvise" **从来不会打印**，fallback 也没有显式设置（靠 `ensure_plan` 兜住）。已加 `Outcome \== none` 守卫，修后实测每回合打印一次并正常降级。
+2. **可复现性是假的**：同一命令三次跑出**不同的计划**（`cruise(w1,…)` 与 `cruise(s1,…)` 先后互换），执行顺序随之改变。原因是 pyperplan 的搜索顺序受 Python 哈希随机化影响。已在 `planner_env/1` 里固定 `PYTHONHASHSEED=0`，修后三次输出（去计时）逐字节一致。
+
+顺带修：报告 §3.1 的 "retracts all twenty-four predicates"（实际 27 个 `retractall`、列举 23 个）改为 "retracts them all"；§4.1 补上 **PDDL 1.2** 声明。
+
+---
+
+## 4. 还剩什么
+
+| 项 | 风险 | 建议 |
 |---|---|---|
-| (a) Prolog & KB | 30 | 26–28 |
-| Plan Executions | 20 | 15–17 |
-| Plan Dynamics | 20 | 17–18 |
+| Oral 零准备 | -15 分 | 优先级最高，3 小时可到 11–13 分 |
+| 组号/项目代号占位 | 命名不合规 | 提交前 `python tools/package_zip.py --programme <CS/AI/BMIS> --group <N>` |
+| 评卷机可能没有 pyperplan | 对手退化为反应式，PDDL 行为看不出来 | 报告 §2 已写明安装方式；oral 时用本机演示；`vendor/` 不打进 ZIP（评分表只允许 5 类文件） |
+| 报告只剩 1 词余量 | 任何改动都可能超 3000 | 再改报告必须重跑 `dev/make_report.py` 并看末尾词数 |
+
+---
+
+## 5. 分数估计（保守）
+
+| 块 | 满分 | 现估 |
+|---|---|---|
+| (a) Prolog & KB | 30 | 27–29 |
+| Plan Executions | 20 | 16–18 |
+| Plan Dynamics | 20 | 17–19 |
 | Transcript | 5 | 5 |
-| Report | 10 | 7–8 |
-| **小计（不含 oral）** | **85** | **70–76** |
-| (e) Oral | 15 | 0 现在 → 6–9 裸讲 → 11–13 准备充分 |
-| **合计** | **100** | **70–76（现状）→ 81–89（oral 认真准备并补齐证据）** |
-
-一句话结论：**代码本身的完成度对得起 85 分里的 70+，真正在流血的是"证据链"和 oral**——报告与 transcript 覆盖不到 5 个动作、缺 PDDL 版本声明、缺分工、oral 零准备。这些都不是写代码能解决的，全是"补材料 + 排练"。
-
----
-
-## 4. 可改进点清单（按"可挽回分数 ÷ 工时"排序）
-
-| ID | 改进点 | 对应评分表条款 | 现状 | 具体动作 | 工时 | 预计挽回 |
-|---|---|---|---|---|---|---|
-| **I1** | oral 全套准备 | (e) 15 分 | 零准备 | 10 页 slides + 逐字稿 + 两轮掐表排练；按 `PLAN.md` T04 的结构 | 3 h | **+6～12** |
-| **I2** | 补"其他结局"证据 | Plan Executions「是否都被用到」 | transcript 里 `extract` 0 次、`cut_off` 无执行记录 | 报告加 **Figure 2**：失败局（fuse_lost）终端截图，能看到 `Scavenger pounces...` 与 `leaves the loop at l5`；一张图讲完 `pounce`+`extract` 两个动作 | 40 min | +1.5～2 |
-| **I3** | 修正报告 §4.6 与 transcript 不一致 | Report（可信度） | 声称 transcript 有 `escaped(s1)` 计划，实际没有 | 改成"在一局被抢走保险丝的对局中，两车会为 `escaped(s1)` 重新规划（见 Figure 2）" | 10 min | +0.5 |
-| **I4** | 显式声明 PDDL 版本与能力清单 | Report（缺失即本节 0 分） | 全文无"PDDL 1.2" | §4.1 加一句：`PDDL 1.2 (STRIPS) with :typing; no numeric fluents, no conditional effects, no durative actions` | 15 min | +0.5～1 |
-| **I5** | 写分工说明 | 作业"group of four" | 无 | 报告加 `Team contributions` 小节（一人或四人分工表） | 20 min | +1 |
-| **I6** | 提交前重打包 | 硬条款（命名/文件数） | 组号占位 | `python tools/package_zip.py --programme X --group N` | 5 min | 避免 0 分 |
-| **I7** | 干净机器可运行性验证 | 硬条款「跑不起来最多 40 分」 | 只在本机验证过 | 换目录 + 新解释器跑 `USAGE.md` 第 12 节 7 步；确认无 pyperplan 时仍能玩到结局 | 40 min | 保护 40 分池 |
-| **I8** | 让 transcript 覆盖 5 个动作 | Plan Executions | 缺 `extract`、缺"焊上"的执行行 | 二选一：①附录图（I2）；②重录一局，在 Warden 焊轨后多等一回合再走，让 `welds the track ... shut` 真的出现 | 30 min | +0.5～1 |
-| **I9** | 演示稳定性 | (e) 现场演示 | 抢走结局靠种子 | 加 `scenario(fuse_lost).` 与 `difficulty(easy).` 调试命令 | 2 h | 保护 I1 的收益 |
-| **I10** | 词数余量 | Report ≤3000 | 2868，余量 132 | 补 I2–I5 时优先把节选做成图片（图不计词数），并删 §3.3、§4.5 的冗句 | 15 min | 避免超限 |
-| **I11** | 观感与创造性 | (a) 界面 + "lack creativity 会扣分" | 只有字符画 | 二选一：①终端配色/ANSI 边框（1 h）；②Web 界面（5 h，作业明示加分） | 1–5 h | +1～3（主观） |
-| **I12** | 难度平衡 | 评卷人试玩体验 | 完美路线只剩 1 电，试玩必输 | `start_energy` 提到 16，或加 `difficulty(easy)` 并在报告说明 | 20 min | +0.5（主观） |
-| **I13** | 报告加终端截图 | Report「有图有表」 | Figure 1 是字符地图渲染，不是终端界面 | 加一张真实终端截图（开局三屏），更符合"界面的样子" | 15 min | +0.5 |
-| **I14** | 提交检查表 | 硬条款 | 已有 | 按 `PLAN.md` 第 4 节逐项打勾 | 5 min | 避免低级失分 |
-
-> I2、I3、I4、I8、I13 是本次复核**新增**的（`PROJECT.md` 的 G 清单是按"实现差距"整理的，漏掉了"证据差距"）。
-
----
-
-## 5. 建议执行顺序
-
-1. **I6 → I7 → I4 → I3**（1 小时，全部是文本/打包，零风险）
-2. **I2 + I13 + I10**（1 小时，做两张图，同时解决动作证据与"报告与材料对不上"）
-3. **I5**（20 分钟，分工说明）
-4. **I9 → I1**（5 小时，演示稳定性 + slides + 排练，拿回最大的一块 15 分）
-5. 有余力再 **I11/I12**（观感与难度）
-
-前 3 步约 2.5 小时，可把估计从 **70–76 抬到 75–80**；做完第 4 步是 **81–89** 的主要来源。
+| Report | 10 | 8–9 |
+| **小计** | **85** | **73–80** |
+| (e) Oral | 15 | 0（未准备）→ 11–13（按 T04 准备） |
+| **合计** | **100** | **73–80 → 84–93** |
 
 ---
 
 ## 6. 与既有文档的关系
 
-| 文档 | 关系 |
-|---|---|
-| `PROJECT.md` §6 | 差距清单 G1–G12，按"实现"整理；本文档按"评分证据"复核，新增 I2/I3/I4/I8/I13 |
-| `PLAN.md` | 任务排期 T01–T12；本文档的 I1–I14 应并入其 M1（I2–I8）与 M2（I9、I1） |
-| `PROJECT.md` §7 自评 | **以本文档第 3 节为准** |
+- `PROJECT.md`：交付物清单与差距表（G1–G12），偏"有没有"。
+- `IMPROVEMENTS.md`：A/B/C 三阶段的执行清单，偏"怎么改"。
+- 本文档：**评分表逐条对照与证据**，偏"能拿几分、为什么"。
