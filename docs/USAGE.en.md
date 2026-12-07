@@ -70,7 +70,10 @@ true.
 
 `swipl -f lastloop.pl -g start` writes two things next to the game: the generated
 problem files (`build/problem_N.pddl` plus the `.soln` pyperplan leaves behind) and
-`build/planner.log`. Point `LASTLOOP_BUILD` somewhere else and they go there instead, so
+`build/planner.log`. On Windows the variable wants a **native** path (`D:/llbuild`); an MSYS
+path such as `/tmp/...` cannot be resolved by the Windows build of SWI, and the game warns once
+and falls back to `build/` next to the source. Point `LASTLOOP_BUILD` somewhere else and they go
+there instead, so
 the game also runs from a read-only copy of the source tree:
 
 ```bash

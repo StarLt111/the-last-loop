@@ -311,7 +311,7 @@ para(
  'happens to be - on a platform, in the player\'s car or in the Scavenger\'s. The goal block is '
  'the joint goal. Each call writes to a fresh file, build/problem_N.pddl, so the solution file '
  'that pyperplan writes next to it can never be confused with the previous one; the baseline '
- 'problem the brief asks for is dumped by start/0 into adversary_problem.pddl.')
+ 'problem the brief asks for is written once by start/0 into adversary_problem.pddl.')
 
 heading('4.3  The planner bridge', size=11, space_before=8)
 para(
@@ -402,7 +402,7 @@ table([
 ], widths=[5.0, 3.6, 1.8, 5.6], font_size=8.5)
 caption('Table 2: five runs covering two wins, two losses and the planner-free mode.')
 
-doc.add_picture(LOSE_PNG, width=Cm(11.0))
+doc.add_picture(LOSE_PNG, width=Cm(10.0))
 doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
 caption('Figure 2: the closing turns of start(lose). The Scavenger has already pounced; here the '
         'joint plan and(sealed(l4,l5),escaped(s1)) is replaced, the Warden drives on, and extract '

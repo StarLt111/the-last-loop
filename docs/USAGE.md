@@ -121,7 +121,9 @@ export LASTLOOP_PYTHON=D:/conda_envs/py312/python.exe
 
 `swipl -f lastloop.pl -g start` 会在游戏目录里写两样东西：动态生成的
 `build/problem_N.pddl`（以及 pyperplan 留下的 `.soln`）和 `build/planner.log`。
-设置 `LASTLOOP_BUILD` 就能把它们挪走，于是游戏也可以从一份**只读**的源码副本里运行：
+设置 `LASTLOOP_BUILD` 就能把它们挪走，于是游戏也可以从一份**只读**的源码副本里运行。
+（Windows 上这个变量要写 **Windows 原生路径**，例如 `D:/llbuild`；写成 MSYS 的 `/tmp/...`
+时 Windows 版 SWI 认不出来，游戏会提示一次并退回源码目录下的 `build/`。）
 
 ```bash
 LASTLOOP_BUILD=/tmp/lastloop swipl -f lastloop.pl -g start

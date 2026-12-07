@@ -268,7 +268,7 @@ start(Tag) :-
     map,
     look,
     opening_note,
-    dump_baseline_problem,
+    dump_baseline_problem(false),
     game_loop.
 start(Tag) :-
     format("  start(~w): no such difficulty or scenario.~n", [Tag]),
@@ -1821,12 +1821,13 @@ status_edge :-
     av_mode(s1, M2),
     turn_limit(TL),
     power_cap(Cap),
+    capacity(Load_Cap),
     strikes(St),
     strike_limit(SL),
     blank_line,
     status_style(Style),
     hi(Style, "[Turn ~w/~w | power ~w/~w | load ~w/~w kg | at ~w | Warden ~w@~w | Scavenger ~w@~w | setbacks ~w/~w]~n",
-       [T, TL, E, Cap, W, Cap, H, M1, W1, M2, S1, St, SL]).
+       [T, TL, E, Cap, W, Load_Cap, H, M1, W1, M2, S1, St, SL]).
 
 status_style(Style) :-
     (   ( av_mode(w1, Mx), alert_mode(Mx)
@@ -1898,12 +1899,20 @@ arrival(H) :-
 /* ------------------------------------------------------------------
    13.  Baseline problem file (a deliverable of the coursework)
    ------------------------------------------------------------------ */
-dump_baseline_problem :-
+/* The baseline problem the brief asks for is the one a plain start. writes.
+   start(Tag) still builds the goal term (the random draws must stay in the
+   same order, or the fixed seeds would drift) but does not touch the file. */
+dump_baseline_problem :- dump_baseline_problem(true).
+
+dump_baseline_problem(Write) :-
     game_dir(G),
     directory_file_path(G, 'adversary_problem.pddl', File),
     catch((   goal_term(Goal),
-              write_baseline_problem(Goal, File),
-              writeln('  (baseline problem written to adversary_problem.pddl)')
+              (   Write == true
+              ->  write_baseline_problem(Goal, File),
+                  writeln('  (baseline problem written to adversary_problem.pddl)')
+              ;   true
+              )
           ),
           Err,
           format("  (could not write the baseline problem: ~w)~n", [Err])).

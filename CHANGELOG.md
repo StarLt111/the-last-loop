@@ -12,6 +12,42 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-07
+
+Testing stage (C1-C5): every delivery check runs from one script, and the two defects it found
+are fixed.
+
+### Added
+
+- `dev/c_stage.sh` - 48 assertions covering smoke S1-S5, seven seeds, the four fixed
+  demonstrations, a cold-room copy, the report and the submission zip. Non-zero exit on failure.
+- `docs/TESTLOG.md` - what was run, what passed, and the two defects found.
+
+### Fixed
+
+- The status line printed the power cap as the load capacity (`load 1/28 kg`): the sixth
+  `~w` took `power_cap/1` instead of `capacity/1`. It now reads `load 1/4 kg`; every capture in
+  the report and in `transcript.txt` was regenerated.
+- `LASTLOOP_BUILD` given a POSIX path on Windows silently falls back to `<game>/build`. That is
+  the intended behaviour, but the test now passes `cygpath -w` and `docs/USAGE.md` says which
+  form the variable wants.
+
+### Changed
+
+- `transcript.txt` (623 lines) and Figure 2 regenerate with the corrected status line; scores are
+  unchanged (201 / 163 / 25).
+- Report: 2987 words, six pages, Figure 2 at 10 cm so the word-count line stays on page six.
+
+### 中文
+
+- 新增 `dev/c_stage.sh`（48 项断言：冒烟 S1–S5、7 个种子、四套演示、冷机副本、报告、ZIP），
+  以及 `docs/TESTLOG.md` 记录本轮验证。
+- 修复状态行把"电量上限"当成"负重上限"（`load 1/28 kg` → `load 1/4 kg`），并重新生成
+  `transcript.txt` 与报告 Figure 2；分数不变（201 / 163 / 25）。
+- `LASTLOOP_BUILD` 在 Windows 上收到 POSIX 路径会静默回退，脚本改用 `cygpath -w`，文档写明
+  该变量要 Windows 原生路径。
+- 报告 2987 词、6 页，Figure 2 缩到 10 cm 让词数行留在第 6 页。
+
 ## [1.7.0] — 2026-12-07
 
 Documentation stage (B1-B7 of `docs/IMPROVEMENTS.md`): the report now carries the evidence the

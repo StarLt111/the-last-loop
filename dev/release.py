@@ -78,6 +78,29 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_180 = """## The Last Loop 1.8.0 / 末班环线 1.8.0
+
+Testing stage / 测试阶段
+
+### Added / 新增
+
+- `dev/c_stage.sh`: 48 assertions in one run (smoke, seven seeds, four demos, cold room, report,
+  zip) - non-zero exit on failure.
+  `dev/c_stage.sh`：48 项断言一次跑完，失败即非零退出。
+- `docs/TESTLOG.md`: the cold-room log.
+  `docs/TESTLOG.md`：冷机验证记录。
+
+### Fixed / 修复
+
+- The status line used the power cap as the load capacity (`load 1/28 kg` -> `load 1/4 kg`).
+  状态行把电量上限当成负重上限，已修。
+- `LASTLOOP_BUILD` with a POSIX path on Windows silently falls back; the script now passes a
+  Windows path and the docs say so.
+  `LASTLOOP_BUILD` 传 POSIX 路径会静默回退，脚本改用 Windows 路径。
+
+**Full changelog / 完整更新日志:** https://github.com/StarLt111/the-last-loop/blob/main/CHANGELOG.md
+"""
+
 NOTES_170 = """## The Last Loop 1.7.0 / 末班环线 1.7.0
 
 Documentation stage / 文档阶段
@@ -278,6 +301,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.8.0', '1.8.0 - the C stage: one script, 48 checks / C 阶段', NOTES_180, tk)
     create('v1.7.0', '1.7.0 - evidence in the report / 报告补证据', NOTES_170, tk)
     create('v1.6.1', '1.6.1 - honest re-planning and reproducible plans / 可复现的计划', NOTES_161, tk)
     create('v1.6.0', '1.6.0 - adversaries with tempers / 对手的脾气', NOTES_160, tk)
