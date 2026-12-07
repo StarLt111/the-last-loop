@@ -216,6 +216,8 @@ A2 改完后重录一局：在 Warden 焊轨后 `wait.` 一回合，让 `welds t
 | C4 | C4 | 重打包：`--programme`、`--group` + 三项校验 | 10 min | C3 |
 | C5 | C5 | 提交检查表 + `git tag` + push | 10 min | C4 |
 
+**状态：C1–C5 全部完成（v1.8.0），一条命令 `bash dev/c_stage.sh` 跑完 48 项断言，记录见 `docs/TESTLOG.md`。**
+
 ### C1 冒烟（1 h）
 
 按 `PLAN.md` S1–S5 跑一遍，再加 7 个种子的赢/输分布统计，确认 A2 改动没有引入回归。

@@ -44,6 +44,8 @@ Ranking rule: *lost marks × certainty ÷ hours*.
 | C4 | re-package with the real programme/group, verify the five files | a wrong name is a formal violation | 0.2 |
 | C5 | checklist, tag, push | release hygiene | 0.2 |
 
+**Status: C1-C5 are done (v1.8.0). One command - `bash dev/c_stage.sh` - runs all 48 assertions; see `docs/TESTLOG.md`.**
+
 ## Dependencies
 
 ```
