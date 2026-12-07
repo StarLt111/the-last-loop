@@ -2,7 +2,8 @@
 
 **Language / 语言:** English · [中文](USAGE.md)
 
-Everything needed to install, run, demonstrate and debug the game.
+Everything needed to install, run, demonstrate and debug the game. For one command at a time,
+with its cost and its failure messages: [`OPERATIONS.en.md`](OPERATIONS.en.md).
 
 ---
 

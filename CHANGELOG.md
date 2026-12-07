@@ -12,6 +12,17 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- `docs/OPERATIONS.md` and `docs/OPERATIONS.en.md`: a command-by-command manual - syntax, cost,
+  success text and every refusal message, plus the turn pipeline, the random-event table and
+  four copy-and-paste demonstration scripts.
+
+### 中文
+
+- 新增 `docs/OPERATIONS.md` 与 `docs/OPERATIONS.en.md`：逐条操作手册 —— 每条命令的语法、代价、
+  成功输出与全部拒绝原句，附回合流程、随机事件表与四段可直接照抄的演示脚本。
+
 ## [1.8.0] — 2026-12-07
 
 Testing stage (C1-C5): every delivery check runs from one script, and the two defects it found

@@ -49,6 +49,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 `easy.` / `normal.` / `hard.` 改变容错额度。
 
 完整说明、命令表、演示脚本与排错：[`docs/USAGE.md`](docs/USAGE.md)。
+每条命令的代价、成功与失败原句（逐条手册）：[`docs/OPERATIONS.md`](docs/OPERATIONS.md)。
 
 ### 目录
 

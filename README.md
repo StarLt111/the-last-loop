@@ -52,7 +52,8 @@ the fuse, 25), `start(recover)` (survive a seizure and still win, 163), `start(d
 (never leave the platform, 5). `easy.` / `normal.` / `hard.` change the tolerance.
 
 Full instructions, command reference, demo scripts and troubleshooting:
-[`docs/USAGE.en.md`](docs/USAGE.en.md).
+[`docs/USAGE.en.md`](docs/USAGE.en.md). Every command, with its cost and the exact line it
+prints when it is refused: [`docs/OPERATIONS.en.md`](docs/OPERATIONS.en.md).
 
 ### Layout
 
