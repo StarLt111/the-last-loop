@@ -32,7 +32,8 @@ def make_map_png(src, dst):
     img.save(dst)
     return dst
 
-MAP_PNG = make_map_png(os.path.join(HERE, 'map.txt'), os.path.join(HERE, 'fig_map.png'))
+MAP_PNG = os.path.join(HERE, 'fig1.png')
+LOSE_PNG = os.path.join(HERE, 'fig2.png')
 
 # ----------------------------------------------------------------- helpers
 doc = Document()
@@ -209,9 +210,8 @@ para(
  'element from the middle of that list. Weights are facts, item(fuse,2,\'ceramic fuse\') and so '
  'on, and the arithmetic that matters is computed rather than stored: total_weight/1 folds '
  'over the list with foldl/4, carrying/2 compares the total with capacity(4) before a take is '
- 'allowed, and the drop is refused if the item is not carried. This is why the winning route '
- 'has to drop the hand lamp at l4 before picking the fuse up: wrench plus fuse plus lamp is '
- 'five kilograms against a four-kilogram limit.')
+ 'allowed, and the drop is refused if the item is not carried. So the winning route drops the '
+ 'hand lamp at l4 first: wrench, fuse and lamp are five kilograms against a limit of four.')
 
 heading('3.3  The turn economy', size=11, space_before=8)
 para(
@@ -255,11 +255,12 @@ para(
  'hunts, and the escapes are only written where the terminal is known to understand them, so a '
  'redirected transcript stays plain text.')
 
-doc.add_picture(MAP_PNG, width=Cm(11.5))
+doc.add_picture(MAP_PNG, width=Cm(9.6))
 doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-caption('Figure 1: the map as the game draws it at the start of a run. Two one-way triangles '
-        'share Central Junction (l1); the player (@) starts at Old Foundry (l2), the Warden (W) '
-        'at l1 and the Scavenger (S) at the depot (l3).')
+caption('Figure 1: the screen a player gets from start. - the map, the track legend, the '
+        'status line and the output of look/0, captured from a Windows terminal with colour on. '
+        'Two one-way triangles share Central Junction (l1); the player (@) starts at Old Foundry '
+        '(l2), the Warden (W) at l1 and the Scavenger (S) at the depot (l3).')
 
 heading('3.6  Winning and losing', size=11, space_before=8)
 para(
@@ -274,7 +275,9 @@ para(
 heading('4  The PDDL Adversaries')
 heading('4.1  The domain', size=11, space_before=8)
 para(
- 'The adversary domain is PDDL 1.2 typed STRIPS, five actions (Table 1). Types are station, vehicle, '
+ 'The adversary domain is PDDL 1.2 typed STRIPS, five actions (Table 1). The only construct '
+ 'beyond plain STRIPS is :typing - there are no numeric fluents, no conditional effects, no '
+ 'durative actions and no quantified preconditions. Types are station, vehicle, '
  'av and mv - vehicle, and warden and scavenger - av, so the Warden can only seize and cut off '
  'while the Scavenger can only pounce and extract; the planner therefore cannot invent a '
  'capability that the narrative does not have. Negative preconditions are avoided by carrying a '
@@ -308,8 +311,7 @@ para(
  'happens to be - on a platform, in the player\'s car or in the Scavenger\'s. The goal block is '
  'the joint goal. Each call writes to a fresh file, build/problem_N.pddl, so the solution file '
  'that pyperplan writes next to it can never be confused with the previous one; the baseline '
- 'problem the brief asks for is dumped by start/0 into adversary_problem.pddl, the first '
- 'problem of every game.')
+ 'problem the brief asks for is dumped by start/0 into adversary_problem.pddl.')
 
 heading('4.3  The planner bridge', size=11, space_before=8)
 para(
@@ -352,10 +354,9 @@ para(
  'cut itself off from the player - so falling back to one adversary\'s goal keeps at least one '
  'car intelligent instead of freezing both. If all three calls fail, or the budget is gone, the '
  'game prints that the adversaries improvise and switches to fallback_round/0: the Warden heads '
- 'for the player (or takes a random patrol station) and seizes if it arrives, while the '
- 'Scavenger heads for the fuse, pounces if it is co-located, and drives to l5 to extract once it '
- 'holds it. Route finding in that mode is a breadth-first search over the open tracks (bfs/3), '
- 'so even with no planner at all the cars keep moving and the game keeps its shape.')
+ 'for the player (or a random patrol station) and seizes if it arrives, while the Scavenger heads '
+ 'for the fuse and drives to l5 to extract once it holds it. Route finding there is a '
+ 'breadth-first search over the open tracks (bfs/3), so even with no planner the cars keep moving.')
 
 heading('4.6  Plan dynamics and collaboration', size=11, space_before=8)
 para(
@@ -388,7 +389,8 @@ para(
  'is nine turns long and spends two welded '
  'tracks and one recapture on the way; it leaves fourteen units of power, which is what pays for '
  'the slack a player needs - forget the wrench, waste a drive or lose the fuse for good and the '
- 'run is lost instead.')
+ 'run is lost instead. Figure 2 is the tail of the losing run: the joint plan is replaced and '
+ 'extract takes the fuse off the loop.')
 
 table([
  ['Run', 'Outcome', 'Turns', 'What it exercises'],
@@ -399,6 +401,12 @@ table([
  ['no planner on the machine', 'still playable', '-', 'reactivity, BFS, degradation'],
 ], widths=[5.0, 3.6, 1.8, 5.6], font_size=8.5)
 caption('Table 2: five runs covering two wins, two losses and the planner-free mode.')
+
+doc.add_picture(LOSE_PNG, width=Cm(11.0))
+doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+caption('Figure 2: the closing turns of start(lose). The Scavenger has already pounced; here the '
+        'joint plan and(sealed(l4,l5),escaped(s1)) is replaced, the Warden drives on, and extract '
+        'takes the fuse off the loop at l5 - which is what the losing condition is built on.')
 
 para(
  'Planning costs 0.30 to 0.63 seconds per call, and a winning game makes fifteen calls, about five '
@@ -417,10 +425,7 @@ para(
  'the first game to a weld they did not see coming, and a larger power budget would soften that '
  'without touching the planner. Thirdly, the interface is still text only; the next step is a '
  'web front end over the same knowledge base, which the brief lists as bonus work. Finally, the '
- 'Scavenger\'s extract is '
- 'observable only when the Warden is cut off from the player, so the theft ending is rarer than '
- 'the other two; the plan already models it, and a future version could add an event that '
- 'separates the two cars deliberately.')
+ 'theft ending depends on where the Warden is, so it is rarer than the other two.')
 
 # ---- 7
 heading('7  References')

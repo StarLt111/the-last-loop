@@ -78,6 +78,26 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_170 = """## The Last Loop 1.7.0 / 末班环线 1.7.0
+
+Documentation stage / 文档阶段
+
+### Changed / 变更
+
+- Figure 1 is the real first screen of a run, captured with colour on.
+  Figure 1 换成真实终端首屏（带颜色）。
+- Figure 2 (new) is the closing turns of `start(lose)`: the joint plan is replaced and `extract`
+  takes the fuse off the loop - evidence that the fifth action is executed.
+  Figure 2（新增）是失败局收尾，证明 `extract` 真被执行。
+- Section 4.1 states the PDDL version and capabilities, as the brief demands.
+  §4.1 补上 PDDL 版本与能力清单。
+- Report is 2987 words (limit 3000). 正文 2987 词。
+- READMEs: comment-wrapped language switcher, updated in place by the script.
+  README 语言切换器用注释锚点包住，可原地更新。
+
+**Full changelog / 完整更新日志:** https://github.com/StarLt111/the-last-loop/blob/main/CHANGELOG.md
+"""
+
 NOTES_161 = """## The Last Loop 1.6.1 / 末班环线 1.6.1
 
 ### Fixed / 修复
@@ -258,6 +278,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.7.0', '1.7.0 - evidence in the report / 报告补证据', NOTES_170, tk)
     create('v1.6.1', '1.6.1 - honest re-planning and reproducible plans / 可复现的计划', NOTES_161, tk)
     create('v1.6.0', '1.6.0 - adversaries with tempers / 对手的脾气', NOTES_160, tk)
     create('v1.5.0', '1.5.0 - run-time files leave the checkout / 运行产物离开源码树', NOTES_150, tk)

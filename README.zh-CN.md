@@ -1,7 +1,11 @@
 # 末班环线
 
 <!-- dsh:lang-switcher:start -->
-[English](./README.md) · **简体中文**
+<p align="center">
+  <a href="./README.md">English</a>
+  ·
+  <b>简体中文</b>
+</p>
 <!-- dsh:lang-switcher:end -->
 
 一个用 SWI-Prolog 写的文字冒险游戏，两个对手由 Prolog 在运行时调用的 STRIPS 规划器

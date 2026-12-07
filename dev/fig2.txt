@@ -1,0 +1,16 @@
+  The planner re-plans for Warden and Scavenger.
+  Warden drives l3 -> l1 (Central Junction).
+  Scavenger leaves the loop at l5 with the fuse.  The line is lost.
+  Signal fault: a maintenance weld closes l3 -> l1 for a while.
+
+[36m---------------------------------------------------------------[0m
+[1;31m  YOU LOSE.[0m
+  The Scavenger takes the fuse off the loop, and
+  the substation will stay cold until morning.
+[36m---------------------------------------------------------------[0m
+  Turns used: 9/24   Power left: 19   Replans: 8
+  Planner calls: 13 (1.42 s of planning)
+[1;31m  SCORE: 25[0m
+
+  Type start. to play again, or quit. to leave.
+

@@ -1,0 +1,86 @@
+
+[36m===============================================================[0m
+[1;36m                     T H E   L A S T   L O O P                 [0m
+[36m===============================================================[0m
+ 23:47.  Last train gone.  Substation l5 is dark, and the only  
+ spare ceramic fuse on the loop is on the night-market platform 
+ at l4.  You are the night inspector: fetch the fuse, carry it  
+ to the substation and restore the power before the loop closes 
+ for good.  Two autonomous cars are still running: the Warden   
+ welds tracks shut and seizes vehicles; the Scavenger wants the 
+ fuse for itself.  Neither of them is on your side.             
+[36m===============================================================[0m
+
+
+COMMANDS (a free command does not use up a turn)
+  drive(S).      drive one track to station S  [turn, 2 power]
+  take(Item).    pick an item up from this platform [turn, 1]
+  drop(Item).    put an item down here          [turn, 1]
+  use(battery).  burn a spare battery for +4 power [turn, 0]
+  clear(A,B).    cut a weld off track A -> B   [turn, 2 power]
+  challenge.     take the fuse back off a car   [turn, 2 power]
+  restore.       reconnect the substation (win)  [turn, 1]
+  wait.          let one turn pass               [turn, 0]
+  look.          describe this platform          [free]
+  map.           draw the loop                   [free]
+  status.        turn / power / load / cameras   [free]
+  inventory.     what you carry, and its weight  [free]
+  history.       replay the event log            [free]
+  seed(N).       fix the dice for a demo         [free]
+  easy. / normal. / hard.  restart on that setting [free]
+  demo(win).     restart the winning demo        [free]
+  demo(lose).    restart the losing demo         [free]
+  demo(deadline). restart the sit-still demo    [free]
+  demo(recover). restore power despite a seizure [free]
+  quit.          abandon the shift               [free]
+  colour(on).    force colour on, colour(off). turns it off
+A seizure is survivable: you are towed to l1, the fuse is left on
+the platform and four units of power are gone.  Lose the last
+setback, or let the fuse leave the loop, and the run is over.
+Stations: l1 Central Junction, l2 Old Foundry, l3 Rolling Stock
+Depot, l4 Night Market, l5 Substation.  Tracks are one-way.
+
+
+  
+  
+           [36m[[0m[37ml[0m[37m2[0m[36m][0m [1;32m@[0m                       [2m-[0m[36m[[0m[37ml[0m[37m4[0m[36m][0m
+           [2m|[0m [2m-[0m[2m-[0m[2m-[0m                     [2m-[0m[2m-[0m[2m-[0m [2m|[0m
+           [2m|[0m    [2m-[0m[2m-[0m[2m-[0m               [2m-[0m[2m-[0m[2m-[0m    [2m|[0m
+           [2m|[0m       [2m-[0m[2m-[0m[2m-[0m         [2m-[0m[2m-[0m[2m-[0m       [2m|[0m
+           [2m|[0m          [2m-[0m[2m-[0m[2m-[0m   [2m-[0m[2m-[0m[2m-[0m          [2m|[0m
+           [2m|[0m             [2m-[0m[36m[[0m[37ml[0m[37m1[0m[36m][0m  [1;31mW[0m        [2m|[0m
+           [2m|[0m          [2m-[0m[2m-[0m[2m-[0m   [2m-[0m[2m-[0m[2m-[0m          [2m|[0m
+           [2m|[0m       [2m-[0m[2m-[0m[2m-[0m         [2m-[0m[2m-[0m[2m-[0m       [2m|[0m
+           [2m|[0m    [2m-[0m[2m-[0m[2m-[0m               [2m-[0m[2m-[0m[2m-[0m    [2m|[0m
+           [2m|[0m [2m-[0m[2m-[0m[2m-[0m                     [2m-[0m[2m-[0m[2m-[0m [2m|[0m
+           [36m[[0m[37ml[0m[37m3[0m[36m][0m   [1;35mS[0m                     [2m-[0m[36m[[0m[37ml[0m[37m5[0m[36m][0m
+  
+  
+  [l1] Central Junction    [l2] Old Foundry    [l3] Depot
+  [l4] Night Market        [l5] Substation
+  Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
+  @ you   W Warden   S Scavenger   xxx welded / closed track
+  You are at l2 with 28 power.
+
+
+[1;37m== l2 : Old Foundry ==[0m
+  Open tracks: [l3]
+  The platform is empty.
+  No other car is here.
+  You carry [lamp] (1/4 kg).
+  Mode: normal.  Setbacks allowed: 2.
+  (baseline problem written to adversary_problem.pddl)
+
+> 
+[1;37m== l2 : Old Foundry ==[0m
+  Open tracks: [l3]
+  The platform is empty.
+  No other car is here.
+  You carry [lamp] (1/4 kg).
+
+> 
+You leave the loop to the two machines.  Somewhere behind you
+the Warden welds another track shut.
+
+true 
+

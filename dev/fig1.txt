@@ -1,0 +1,30 @@
+
+
+  
+  
+           [36m[[0m[37ml[0m[37m2[0m[36m][0m [1;32m@[0m                       [2m-[0m[36m[[0m[37ml[0m[37m4[0m[36m][0m
+           [2m|[0m [2m-[0m[2m-[0m[2m-[0m                     [2m-[0m[2m-[0m[2m-[0m [2m|[0m
+           [2m|[0m    [2m-[0m[2m-[0m[2m-[0m               [2m-[0m[2m-[0m[2m-[0m    [2m|[0m
+           [2m|[0m       [2m-[0m[2m-[0m[2m-[0m         [2m-[0m[2m-[0m[2m-[0m       [2m|[0m
+           [2m|[0m          [2m-[0m[2m-[0m[2m-[0m   [2m-[0m[2m-[0m[2m-[0m          [2m|[0m
+           [2m|[0m             [2m-[0m[36m[[0m[37ml[0m[37m1[0m[36m][0m  [1;31mW[0m        [2m|[0m
+           [2m|[0m          [2m-[0m[2m-[0m[2m-[0m   [2m-[0m[2m-[0m[2m-[0m          [2m|[0m
+           [2m|[0m       [2m-[0m[2m-[0m[2m-[0m         [2m-[0m[2m-[0m[2m-[0m       [2m|[0m
+           [2m|[0m    [2m-[0m[2m-[0m[2m-[0m               [2m-[0m[2m-[0m[2m-[0m    [2m|[0m
+           [2m|[0m [2m-[0m[2m-[0m[2m-[0m                     [2m-[0m[2m-[0m[2m-[0m [2m|[0m
+           [36m[[0m[37ml[0m[37m3[0m[36m][0m   [1;35mS[0m                     [2m-[0m[36m[[0m[37ml[0m[37m5[0m[36m][0m
+  
+  
+  [l1] Central Junction    [l2] Old Foundry    [l3] Depot
+  [l4] Night Market        [l5] Substation
+  Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
+  @ you   W Warden   S Scavenger   xxx welded / closed track
+  You are at l2 with 28 power.
+
+
+[1;37m== l2 : Old Foundry ==[0m
+  Open tracks: [l3]
+  The platform is empty.
+  No other car is here.
+  You carry [lamp] (1/4 kg).
+  Mode: normal.  Setbacks allowed: 2.

@@ -1,7 +1,11 @@
 # The Last Loop
 
 <!-- dsh:lang-switcher:start -->
-**English** · [简体中文](./README.zh-CN.md)
+<p align="center">
+  <b>English</b>
+  ·
+  <a href="./README.zh-CN.md">简体中文</a>
+</p>
 <!-- dsh:lang-switcher:end -->
 
 A text adventure in SWI-Prolog whose two adversaries are driven by a STRIPS planner

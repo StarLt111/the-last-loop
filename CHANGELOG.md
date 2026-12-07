@@ -12,6 +12,40 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-07
+
+Documentation stage (B1-B7 of `docs/IMPROVEMENTS.md`): the report now carries the evidence the
+marking scheme asks for, and the repository documents match the code.
+
+### Changed
+
+- **Report, Figure 1** is no longer a crop of the map: it is the real first screen of a run
+  (command table, map, legend, status line, `look/0` output) captured from a terminal with
+  colour on.
+- **Report, Figure 2** (new): the closing turns of `start(lose)` - the joint plan
+  `and(sealed(l4,l5),escaped(s1))` is replaced, the Warden drives on, and `extract` takes the
+  fuse off the loop. This is the evidence that the fifth action is really executed.
+- **Report, Section 4.1** now states the capabilities the brief asks for: PDDL 1.2 at the STRIPS
+  level, `:typing` the only construct beyond plain STRIPS, no numeric fluents, conditional
+  effects, durative actions or quantified preconditions.
+- Word count 2987 (limit 3000); the body was trimmed by about sixty words to make room for the
+  new figure reference and the capability sentence.
+- `README.md` / `README.zh-CN.md`: the switcher is the comment-wrapped block
+  `<!-- dsh:lang-switcher:start --> ... <!-- dsh:lang-switcher:end -->` directly under the H1, so
+  `add-readme-i18n.ps1` updates it in place instead of appending a second copy; `-Check` passes
+  for both files. The screenshot in both READMEs is the new colour capture.
+
+### 中文
+
+- 报告 **Figure 1** 换成真实终端首屏（命令表、地图、图例、状态行、`look/0` 输出，带颜色）；
+  **Figure 2**（新增）是 `start(lose)` 的收尾：联合计划被换掉、Warden 继续开、`extract` 带着保险丝
+  离场 —— 证明第五个动作确实被执行。
+- 报告 §4.1 补上评分表要求的"能力清单"（PDDL 1.2 / 仅超出 STRIPS 的 `:typing` / 无数值流、
+  条件效果、持续动作、量化前置）。
+- 正文 2987 词（上限 3000），为加图表引用与能力句删了约 60 词。
+- 两个 README 的语言切换器都放在 H1 正下方、用 `<!-- dsh:lang-switcher:start/end -->` 包住，
+  脚本可原地更新而不会重复插入，`-Check` 双文件通过；截图换成新的彩色首屏。
+
 ## [1.6.1] — 2026-12-07
 
 ### Fixed

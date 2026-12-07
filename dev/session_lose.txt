@@ -1,0 +1,178 @@
+
+[36m===============================================================[0m
+[1;36m                     T H E   L A S T   L O O P                 [0m
+[36m===============================================================[0m
+ 23:47.  Last train gone.  Substation l5 is dark, and the only  
+ spare ceramic fuse on the loop is on the night-market platform 
+ at l4.  You are the night inspector: fetch the fuse, carry it  
+ to the substation and restore the power before the loop closes 
+ for good.  Two autonomous cars are still running: the Warden   
+ welds tracks shut and seizes vehicles; the Scavenger wants the 
+ fuse for itself.  Neither of them is on your side.             
+[36m===============================================================[0m
+
+
+COMMANDS (a free command does not use up a turn)
+  drive(S).      drive one track to station S  [turn, 2 power]
+  take(Item).    pick an item up from this platform [turn, 1]
+  drop(Item).    put an item down here          [turn, 1]
+  use(battery).  burn a spare battery for +4 power [turn, 0]
+  clear(A,B).    cut a weld off track A -> B   [turn, 2 power]
+  challenge.     take the fuse back off a car   [turn, 2 power]
+  restore.       reconnect the substation (win)  [turn, 1]
+  wait.          let one turn pass               [turn, 0]
+  look.          describe this platform          [free]
+  map.           draw the loop                   [free]
+  status.        turn / power / load / cameras   [free]
+  inventory.     what you carry, and its weight  [free]
+  history.       replay the event log            [free]
+  seed(N).       fix the dice for a demo         [free]
+  easy. / normal. / hard.  restart on that setting [free]
+  demo(win).     restart the winning demo        [free]
+  demo(lose).    restart the losing demo         [free]
+  demo(deadline). restart the sit-still demo    [free]
+  demo(recover). restore power despite a seizure [free]
+  quit.          abandon the shift               [free]
+  colour(on).    force colour on, colour(off). turns it off
+A seizure is survivable: you are towed to l1, the fuse is left on
+the platform and four units of power are gone.  Lose the last
+setback, or let the fuse leave the loop, and the run is over.
+Stations: l1 Central Junction, l2 Old Foundry, l3 Rolling Stock
+Depot, l4 Night Market, l5 Substation.  Tracks are one-way.
+
+
+  
+  
+           [36m[[0m[37ml[0m[37m2[0m[36m][0m [1;32m@[0m                       [2m-[0m[36m[[0m[37ml[0m[37m4[0m[36m][0m
+           [2m|[0m [2m-[0m[2m-[0m[2m-[0m                     [2m-[0m[2m-[0m[2m-[0m [2m|[0m
+           [2m|[0m    [2m-[0m[2m-[0m[2m-[0m               [2m-[0m[2m-[0m[2m-[0m    [2m|[0m
+           [2m|[0m       [2m-[0m[2m-[0m[2m-[0m         [2m-[0m[2m-[0m[2m-[0m       [2m|[0m
+           [2m|[0m          [2m-[0m[2m-[0m[2m-[0m   [2m-[0m[2m-[0m[2m-[0m          [2m|[0m
+           [2m|[0m             [2m-[0m[36m[[0m[37ml[0m[37m1[0m[36m][0m  [1;31mW[0m        [2m|[0m
+           [2m|[0m          [2m-[0m[2m-[0m[2m-[0m   [2m-[0m[2m-[0m[2m-[0m          [2m|[0m
+           [2m|[0m       [2m-[0m[2m-[0m[2m-[0m         [2m-[0m[2m-[0m[2m-[0m       [2m|[0m
+           [2m|[0m    [2m-[0m[2m-[0m[2m-[0m               [2m-[0m[2m-[0m[2m-[0m    [2m|[0m
+           [2m|[0m [2m-[0m[2m-[0m[2m-[0m                     [2m-[0m[2m-[0m[2m-[0m [2m|[0m
+           [36m[[0m[37ml[0m[37m3[0m[36m][0m   [1;35mS[0m                     [2m-[0m[36m[[0m[37ml[0m[37m5[0m[36m][0m
+  
+  
+  [l1] Central Junction    [l2] Old Foundry    [l3] Depot
+  [l4] Night Market        [l5] Substation
+  Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
+  @ you   W Warden   S Scavenger   xxx welded / closed track
+  You are at l2 with 28 power.
+
+
+[1;37m== l2 : Old Foundry ==[0m
+  Open tracks: [l3]
+  The platform is empty.
+  No other car is here.
+  You carry [lamp] (1/4 kg).
+  Mode: normal, scenario lose (take the fuse and sit still).  Setbacks allowed: 2.
+  (baseline problem written to adversary_problem.pddl)
+
+>   The track l2 -> l3 is not welded.
+
+>   You drive l2 -> l3 (Rolling Stock Depot).
+  l3 (Rolling Stock Depot).  On the platform: [wrench,battery]
+  Scavenger is already here.
+  The joint plan is stale; the world no longer matches its assumptions.
+  [planner] python(D:/conda_envs/py312/python.exe)
+  [plan] 5 step(s), planned in 0.19 s for and(sealed(l3,l1),at(s1,l4)): [cruise(w1,l1,l2),cruise(w1,l2,l3),cruise(s1,l3,l1),cruise(s1,l1,l4),cut_off(w1,l3,l1)]
+  The planner re-plans for Warden and Scavenger.
+  Warden drives l1 -> l2 (Old Foundry).
+  Scavenger drives l3 -> l1 (Central Junction).
+
+
+[2m[Turn 2/24 | power 26/28 | load 1/28 kg | at l3 | Warden patrol@l2 | Scavenger forage@l1 | setbacks 0/2][0m
+
+>   Taken: insulated wrench (2 kg).  Load 3/4 kg.
+  The joint plan is stale; the world no longer matches its assumptions.
+  [plan] 2 step(s), planned in 0.18 s for and(sealed(l2,l3),at(s1,l4)): [cruise(s1,l1,l4),cut_off(w1,l2,l3)]
+  The planner re-plans for Warden and Scavenger.
+  Scavenger drives l1 -> l4 (Night Market).
+  Warden welds the track l2 -> l3 shut (until turn 6).
+
+
+[2m[Turn 3/24 | power 25/28 | load 3/28 kg | at l3 | Warden patrol@l2 | Scavenger forage@l4 | setbacks 0/2][0m
+
+>   The track l3 -> l1 is not welded.
+
+>   You drive l3 -> l1 (Central Junction).
+  l1 (Central Junction).  On the platform: [battery]
+  The joint plan is stale; the world no longer matches its assumptions.
+  The planner reports that at(s1,l4) already holds; trying the next goal.
+  Both adversaries are exactly where their plan wants them; they wait.
+  Scavenger drives l4 -> l5 (Substation).
+
+
+[2m[Turn 4/24 | power 23/28 | load 3/28 kg | at l1 | Warden patrol@l2 | Scavenger forage@l5 | setbacks 0/2][0m
+
+>   The track l1 -> l4 is not welded.
+
+>   You drive l1 -> l4 (Night Market).
+  l4 (Night Market).  On the platform: [fuse]
+  The joint plan is stale; the world no longer matches its assumptions.
+  [plan] 2 step(s), planned in 0.17 s for at(s1,l4): [cruise(s1,l5,l1),cruise(s1,l1,l4)]
+  The planner re-plans for Warden and Scavenger.
+  Scavenger drives l5 -> l1 (Central Junction).
+
+
+[2m[Turn 5/24 | power 21/28 | load 3/28 kg | at l4 | Warden patrol@l2 | Scavenger forage@l1 | setbacks 0/2][0m
+
+>   Dropped: hand lamp (1 kg).  Load 2/4 kg.
+  The weld on l2 -> l3 cools and the track is clear again.
+  The joint plan is stale; the world no longer matches its assumptions.
+  [plan] 4 step(s), planned in 0.18 s for and(sealed(l1,l2),at(s1,l4)): [cruise(w1,l2,l3),cruise(w1,l3,l1),cruise(s1,l1,l4),cut_off(w1,l1,l2)]
+  The planner re-plans for Warden and Scavenger.
+  Warden drives l2 -> l3 (Rolling Stock Depot).
+  Scavenger drives l1 -> l4 (Night Market).
+  Signal fault: a maintenance weld closes l3 -> l1 for a while.
+
+
+[2m[Turn 6/24 | power 20/28 | load 2/28 kg | at l4 | Warden patrol@l3 | Scavenger forage@l4 | setbacks 0/2][0m
+
+>   Taken: ceramic fuse (2 kg).  Load 4/4 kg.
+  The fuse is live.  The Warden has seen it.
+  Warden switches plan: patrol -> hunt.
+  Scavenger switches plan: forage -> raid.
+  The joint plan is stale; the world no longer matches its assumptions.
+  [plan] 1 step(s), planned in 0.18 s for has-fuse(s1): [pounce(s1,p1,l4)]
+  The planner re-plans for Warden and Scavenger.
+  Scavenger pounces at l4 and rips the live fuse out of your car!
+
+
+[1;31m[Turn 7/24 | power 19/28 | load 2/28 kg | at l4 | Warden hunt@l3 | Scavenger raid@l4 | setbacks 0/2][0m
+
+>   You wait, listening to the rails cool.
+  Warden switches plan: hunt -> intercept.
+  Scavenger switches plan: raid -> escape.
+  The joint plan is stale; the world no longer matches its assumptions.
+  [plan] 2 step(s), planned in 0.17 s for escaped(s1): [cruise(s1,l4,l5),extract(s1,l5)]
+  The planner re-plans for Warden and Scavenger.
+  Scavenger drives l4 -> l5 (Substation).
+  Signal fault: a maintenance weld closes l2 -> l3 for a while.
+
+
+[1;31m[Turn 8/24 | power 19/28 | load 2/28 kg | at l4 | Warden intercept@l3 | Scavenger escape@l5 | setbacks 0/2][0m
+
+>   You wait, listening to the rails cool.
+  The weld on l3 -> l1 cools and the track is clear again.
+  The joint plan is stale; the world no longer matches its assumptions.
+  [plan] 4 step(s), planned in 0.17 s for and(sealed(l4,l5),escaped(s1)): [cruise(w1,l3,l1),cruise(w1,l1,l4),cut_off(w1,l4,l5),extract(s1,l5)]
+  The planner re-plans for Warden and Scavenger.
+  Warden drives l3 -> l1 (Central Junction).
+  Scavenger leaves the loop at l5 with the fuse.  The line is lost.
+  Signal fault: a maintenance weld closes l3 -> l1 for a while.
+
+[36m---------------------------------------------------------------[0m
+[1;31m  YOU LOSE.[0m
+  The Scavenger takes the fuse off the loop, and
+  the substation will stay cold until morning.
+[36m---------------------------------------------------------------[0m
+  Turns used: 9/24   Power left: 19   Replans: 8
+  Planner calls: 13 (1.42 s of planning)
+[1;31m  SCORE: 25[0m
+
+  Type start. to play again, or quit. to leave.
+
