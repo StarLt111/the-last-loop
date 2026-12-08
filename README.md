@@ -55,6 +55,8 @@ Full instructions, command reference, demo scripts and troubleshooting:
 [`docs/USAGE.en.md`](docs/USAGE.en.md). Every command, with its cost and the exact line it
 prints when it is refused: [`docs/OPERATIONS.en.md`](docs/OPERATIONS.en.md). For the ten-minute
 viva, with 25 rehearsed questions: [`docs/PRESENTATION.en.md`](docs/PRESENTATION.en.md).
+A phone-sized bilingual sheet (works offline):
+<https://starlt111.github.io/the-last-loop/viva.html>
 
 ### Layout
 

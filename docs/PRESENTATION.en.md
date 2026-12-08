@@ -9,6 +9,8 @@
 >
 > This file is written to be read aloud: a timeline, a script, a setup checklist, 25 likely
 > questions with answers, and a recovery plan.
+> **On a phone**: [viva.html](viva.html) (bilingual, collapsible, offline; or
+> <https://starlt111.github.io/the-last-loop/viva.html>).
 
 ---
 
