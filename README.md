@@ -53,7 +53,8 @@ the fuse, 25), `start(recover)` (survive a seizure and still win, 163), `start(d
 
 Full instructions, command reference, demo scripts and troubleshooting:
 [`docs/USAGE.en.md`](docs/USAGE.en.md). Every command, with its cost and the exact line it
-prints when it is refused: [`docs/OPERATIONS.en.md`](docs/OPERATIONS.en.md).
+prints when it is refused: [`docs/OPERATIONS.en.md`](docs/OPERATIONS.en.md). For the ten-minute
+viva, with 25 rehearsed questions: [`docs/PRESENTATION.en.md`](docs/PRESENTATION.en.md).
 
 ### Layout
 

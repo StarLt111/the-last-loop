@@ -58,7 +58,7 @@ Regression tests: `swipl -q tests/run_tests.pl` (37 `plunit` cases - 25 for the 
 - Five actions, all reachable: `cruise` (movement), `cut-off` (the Warden welds a link),
   `seize` (the Warden catches the player), `pounce` (the Scavenger takes the fuse),
   `extract` (the Scavenger leaves the loop with it). All five appear in `transcript.txt`:
-  `cruise` and `pounce` in every session, `cut-off` seven times as a weld, `seize` when the
+  `cruise` and `pounce` in every session, `cut-off` twice as a weld, `seize` when the
   Warden catches the player in session 2, `extract` when the Scavenger leaves in session 3.
 - Validation: `legal/1` re-implements every precondition in Prolog and is checked before
   each step; an illegal step abandons the round and forces a replan.

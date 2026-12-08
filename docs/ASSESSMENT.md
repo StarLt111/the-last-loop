@@ -40,7 +40,7 @@
 | 评分表问句 | 证据 | 判定 |
 |---|---|---|
 | How many PDDL actions have you implemented? | 5 个：`cruise` / `cut-off` / `seize` / `pounce` / `extract`（`adversary_domain.pddl`，PDDL 1.2 类型化 STRIPS） | ✅ |
-| Are they all being used in your game? | `transcript.txt`（623 行）：`cruise` 21 次、`cut-off` 13 次（其中"焊轨"叙事 7 次）、`seize` 8 次、`pounce` 4 次、`extract` 2 次 | ✅ |
+| Are they all being used in your game? | `transcript.txt`（623 行，三段会话）：`[plan]` 行里 `cruise` 38 次、`cut-off` 13 次、`seize` 6 次、`pounce` 2 次、`extract` 2 次；其中真正执行到的：焊轨 2 次、抓人 1 次、抢走保险丝 2 次、带离环线 1 次 | ✅ |
 | action validation ... before applying it? | `legal/1` 逐条重述域前置条件，`execute_round/4` 执行前校验，失败则整轮作废；`tests/test_domain_sync.pl` 用 **130 个实例 × 5 个世界**与域文件逐条对照（12 例） | ✅ |
 | strategies to tackle illegal actions or "no solution"? | 三级目标备份（联合→单对手→另一个）→ 每回合 2 次重规划预算 → `fallback_round/0`（BFS + 反应式）；无规划器时打印 "the adversaries improvise" 并降级为反应式，游戏仍可玩 | ✅ |
 

@@ -40,7 +40,7 @@
 | Question | Evidence | Verdict |
 |---|---|---|
 | How many PDDL actions? | five: `cruise`, `cut-off`, `seize`, `pounce`, `extract` (PDDL 1.2 typed STRIPS) | ✅ |
-| Are they all used? | `transcript.txt` (623 lines): `cruise` 21, `cut-off` 13 (7 of them actually wielding a track), `seize` 8, `pounce` 4, `extract` 2 | ✅ |
+| Are they all used? | `transcript.txt` (623 lines, three sessions): across the `[plan]` lines, `cruise` 38, `cut-off` 13, `seize` 6, `pounce` 2, `extract` 2; actually executed: two welds, one seizure, two pounces, one extraction | ✅ |
 | Action validation before applying? | `legal/1` restates every domain precondition; `execute_round/4` validates each step; `tests/test_domain_sync.pl` compares **130 instances across 5 worlds** against the domain file (12 tests) | ✅ |
 | Strategies for illegal actions or "no solution"? | three goal candidates (joint → one adversary → the other), a two-call replanning budget per turn, then `fallback_round/0` (BFS + reactive); with no planner at all the game prints "the adversaries improvise" and keeps playing | ✅ |
 

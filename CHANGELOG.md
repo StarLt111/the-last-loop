@@ -22,6 +22,11 @@ All notable changes to this project. Format follows
 
 - 新增 `docs/OPERATIONS.md` 与 `docs/OPERATIONS.en.md`：逐条操作手册 —— 每条命令的语法、代价、
   成功输出与全部拒绝原句，附回合流程、随机事件表与四段可直接照抄的演示脚本。
+- 新增 `docs/PRESENTATION.md` 与 `docs/PRESENTATION.en.md`：10 分钟答辩预案 —— 时间轴、
+  逐字稿、上场检查表、25 个预演问题与翻车预案。
+- 修正 `docs/ASSESSMENT*.md` 与 `docs/PROJECT.en.md` 的动作计数：按当前 623 行 transcript
+  重算（`[plan]` 行 `cruise` 38 / `cut-off` 13 / `seize` 6 / `pounce` 2 / `extract` 2，
+  实际执行焊轨 2 / 抓人 1 / 抢走 2 / 带离 1）。
 
 ## [1.8.0] — 2026-12-07
 
