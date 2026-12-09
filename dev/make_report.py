@@ -423,8 +423,9 @@ para(
  'honest, but a change to one still has to be mirrored in the other by hand. Secondly, the '
  'difficulty is knife-edge by design; a novice may lose '
  'the first game to a weld they did not see coming, and a larger power budget would soften that '
- 'without touching the planner. Thirdly, the interface is still text only; the next step is a '
- 'web front end over the same knowledge base, which the brief lists as bonus work. Finally, the '
+ 'without touching the planner. Thirdly, the interface is still text only; a browser console '
+ 'ships beside the game as an optional extra, but it is not part of the submission and folding '
+ 'it in is the next step. Finally, the '
  'theft ending depends on where the Warden is, so it is rarer than the other two.')
 
 # ---- 7

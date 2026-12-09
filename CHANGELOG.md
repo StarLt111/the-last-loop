@@ -47,6 +47,20 @@ All notable changes to this project. Format follows
   重算（`[plan]` 行 `cruise` 38 / `cut-off` 13 / `seize` 6 / `pounce` 2 / `extract` 2，
   实际执行焊轨 2 / 抓人 1 / 抢走 2 / 带离 1）。
 
+## [1.9.0] - 2026-12-09
+
+### Added
+- an optional browser front end: `web.` starts a page served by SWI's own
+  `library(http/http_server)`, backed by `/api/state`, `/api/cmd` and `/api/new`; every
+  command it runs goes through the same `dispatch/1` as the terminal, so the messages match
+  (`webui.pl`, `webui.css`, `webui.js`; not part of the submission zip).
+
+### Fixed
+- starting without `LASTLOOP_PYTHON` now finds the interpreter (`py -3`, `python`,
+  `python3`), checks once that `pyperplan` imports, caches the answer and reports it on the
+  first line of the run and of `status.`. When nothing usable is found the message names the
+  interpreters that were tried and why each one failed, instead of the game appearing broken.
+
 ## [1.8.0] — 2026-12-07
 
 Testing stage (C1-C5): every delivery check runs from one script, and the two defects it found

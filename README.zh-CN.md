@@ -59,6 +59,19 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 答辩用的一页预案（含 25 个预演问题）：[`docs/PRESENTATION.md`](docs/PRESENTATION.md)。
 手机上看的中英对照版（可离线）：<https://starlt111.github.io/the-last-loop/viva.html>
 
+### 浏览器界面（可选）
+
+提交的是文本版；浏览器前端放在旁边，不进 zip。在游戏里输入：
+
+```
+?- web.
+```
+
+然后打开 <http://localhost:8080/>（`web(8091)` 可换端口）。除 SWI-Prolog 外不需要任何依赖：
+页面由 `library(http/http_server)` 提供，每个按钮提交的命令字符串走的都是终端的同一个
+`dispatch/1`，所以拒绝信息与终端一字不差。`webui.pl`、`webui.css`、`webui.js` 必须与游戏同
+目录；缺了它们文本游戏照常运行，并会说明这一点。
+
 ### 目录
 
 | 路径 | 说明 |

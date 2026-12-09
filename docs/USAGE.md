@@ -432,6 +432,23 @@ swipl -q tests/run_tests.pl && python tools/package_zip.py
 `lastloop.pl` 里的规则看不到。测试文件里所有改数据库的地方都写成 `user:assertz(...)` /
 `user:retract(...)`。
 
+### 10.9 浏览器界面（可选）
+
+在游戏里输入 `web.`（或 `web(8091).`）会启动一个本地网页：
+
+```prolog
+?- web.
+  The Last Loop is being served at http://localhost:8080/
+```
+
+打开该地址即可看到地图、状态条与命令日志；`drive(l3).`、`take(wrench).` 等命令直接输入，
+按钮等价于常用的 `map.`、`look.`、`status.`、`inventory.`、`history.` 与 `demo(win)`/`demo(lose)`。
+页面由 SWI 自带的 `library(http/http_server)` 提供，不需要额外依赖；它只是前端，规则、随机数、
+规划器调用与裁判全部仍在 Prolog 里，命令走的是终端的同一个 `dispatch/1`。
+
+`webui.pl`、`webui.css`、`webui.js` 需与 `lastloop.pl` 同目录；缺失时文本游戏不受影响，
+输入 `web.` 只会得到一句提示。这三个文件不属于提交的五个文件。
+
 ## 11. 目录结构
 
 ```

@@ -291,6 +291,26 @@ Note when writing new tests: plunit compiles test bodies into the unit's own mod
 bare `assertz` lands there and the game's predicates never see it. Everything that touches
 the database is written `user:assertz(...)` / `user:retract(...)`.
 
+### 10.9 Browser interface (optional)
+
+`web.` (or `web(8091).`) inside the game starts a local page:
+
+```prolog
+?- web.
+  The Last Loop is being served at http://localhost:8080/
+```
+
+Open that address for the map, the status bar and the command log; type `drive(l3).`,
+`take(wrench).` as usual, or use the buttons for `map.`, `look.`, `status.`, `inventory.`,
+`history.` and `demo(win)`/`demo(lose)`. The server is SWI's own
+`library(http/http_server)`: no extra dependency, and it is only a front end — the rules,
+the dice, the planner calls and the referee all stay in Prolog, and every command travels
+through the same `dispatch/1` as the terminal.
+
+`webui.pl`, `webui.css` and `webui.js` must sit next to `lastloop.pl`. Without them the text
+game is unaffected and `web.` just says so. Those three files are not part of the five-file
+submission.
+
 ## 11. Files
 
 ```

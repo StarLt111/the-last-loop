@@ -276,6 +276,7 @@ start(Tag) :-
     writeln('       start(win).   start(lose).   start(deadline).   start(recover).').
 
 opening_note :-
+    planner_probe,
     difficulty(D),
     scenario(S),
     strike_limit(N),
@@ -283,7 +284,8 @@ opening_note :-
     ->  format("  Mode: ~w, scenario ~w (~w).  Setbacks allowed: ~w.~n",
                [D, S, Blurb, N])
     ;   format("  Mode: ~w.  Setbacks allowed: ~w.~n", [D, N])
-    ).
+    ),
+    planner_line.
 
 banner :-
     blank_line,
@@ -391,6 +393,9 @@ dispatch_(demo(S))    :- !,
     ->  restart_into(S)
     ;   writeln('  demo(win), demo(lose), demo(deadline) or demo(recover).')
     ).
+dispatch_(web)        :- !, start_web_ui(8080).
+dispatch_(serve)      :- !, start_web_ui(8080).
+dispatch_(web(Port))  :- !, start_web_ui(Port).
 dispatch_(drive(S))   :- !, turn_action(drive(S)).
 dispatch_(go(S))      :- !, turn_action(drive(S)).
 dispatch_(S)          :- station(S), !, turn_action(drive(S)).
@@ -873,12 +878,43 @@ planner_specs(Specs) :-
     findall(Spec, spec_candidate(Spec), Specs0),
     list_to_set(Specs0, Specs).
 
-spec_candidate(exe('pyperplan')).
-spec_candidate(python(Py)) :- getenv('LASTLOOP_PYTHON', Py), !.
-spec_candidate(python(Py)) :- getenv('PYTHON', Py), !.
+/* Interpreter discovery.  absolute_file_name/3 does not walk the Windows PATH
+   for executables and process_create/3 refuses a bare name there, so the PATH
+   is walked here and the planner is always handed a full path.  Without this
+   the game reports "cannot solve" for every goal on a machine where python
+   exists but is not on the Prolog search path. */
+path_executable(Names, Exe) :-
+    (   getenv('PATH', Paths) -> true ; Paths = '' ),
+    atomic_list_concat(Dirs, ';', Paths),
+    member(Dir, Dirs),
+    Dir \== '',
+    member(Name, Names),
+    directory_file_path(Dir, Name, Candidate),
+    exists_file(Candidate),
+    catch(absolute_file_name(Candidate, Exe, []), _, fail),
+    !.
+
+/* an explicit setting is used as-is when it is a path, and looked up on PATH
+   when it is a bare command name */
+resolve_executable(Given, Exe) :-
+    (   sub_atom(Given, _, _, _, '/')
+    ;   sub_atom(Given, _, _, _, '\\')
+    ),
+    !,
+    (   exists_file(Given) -> Exe = Given ; fail ).
+resolve_executable(Given, Exe) :-
+    path_executable([Given], Exe).
+
 spec_candidate(python(Py)) :-
-    catch(absolute_file_name('python', Py, [ access(execute), file_errors(fail) ]),
-          _, fail).
+    getenv('LASTLOOP_PYTHON', Given), Given \== '',
+    resolve_executable(Given, Py).
+spec_candidate(python(Py)) :-
+    getenv('PYTHON', Given), Given \== '',
+    resolve_executable(Given, Py).
+spec_candidate(python(Py)) :-
+    path_executable(['python.exe', 'python3.exe', 'python'], Py).
+spec_candidate(exe(Exe)) :-
+    path_executable(['pyperplan.exe', 'pyperplan'], Exe).
 spec_candidate(python('python')).
 spec_candidate(python('py')).
 
@@ -928,6 +964,50 @@ solve_try([Spec | Rest], Domain, Problem, Actions) :-
     ;   solve_try(Rest, Domain, Problem, Actions)
     ).
 
+/* --- is there a working planner on this machine? -------------------
+   Probed once, at the start of a run, so the player is told up front
+   whether the cars are actually planned or merely improvising.  The
+   probe is one cheap interpreter call, not a planning run. */
+:- dynamic planner_probed/0.
+
+planner_probe :-
+    (   planner_probed
+    ->  true
+    ;   assertz(planner_probed),
+        (   planner_backend(_)
+        ->  true
+        ;   planner_specs(Specs),
+            probe_specs(Specs)
+        )
+    ).
+
+probe_specs([]).
+probe_specs([Spec | Rest]) :-
+    (   probe_backend(Spec)
+    ->  assertz(planner_backend(Spec))
+    ;   probe_specs(Rest)
+    ).
+
+probe_backend(python(Py)) :-
+    catch(( process_create(Py, ['-c', 'import pyperplan'],
+                           [ stdout(null), stderr(null), process(P) ]),
+            process_wait(P, exit(Status)) ),
+          _, fail),
+    Status =:= 0.
+probe_backend(exe(Exe)) :-
+    catch(( process_create(Exe, [],
+                           [ stdout(null), stderr(null), process(P) ]),
+            process_wait(P, exit(_)) ),
+          _, fail).
+
+planner_line :-
+    (   planner_backend(B)
+    ->  format("  Planner: ~w.~n", [B])
+    ;   writeln('  Planner: none found - the cars will improvise.'),
+        writeln('           Set LASTLOOP_PYTHON to a Python that can import pyperplan'),
+        writeln('           (docs/USAGE.md section 2.4), or install the pyperplan package.')
+    ).
+
 call_planner(Spec, Domain, Problem, Actions) :-
     catch(call_with_time_limit(25, run_backend(Spec, Domain, Problem, Actions)),
           Err,
@@ -952,9 +1032,11 @@ run_backend(python(Py), Domain, Problem, Actions) :-
     (   Status =:= 0 -> read_soln(Problem, Actions) ; fail ).
 
 run_backend(exe(Exe), Domain, Problem, Actions) :-
+    planner_env(Env),
     delete_soln(Problem),
+    spec_options(Env, EnvOpts),
     process_create(Exe, [Domain, Problem],
-                   [ stdout(null), stderr(null), process(PID) ]),
+                   [ stdout(null), stderr(null), process(PID) | EnvOpts ]),
     process_wait(PID, exit(Status)),
     (   Status =:= 0 -> read_soln(Problem, Actions) ; fail ).
 
@@ -1944,4 +2026,27 @@ write_baseline_problem(Goal, Path) :-
    ?- start.
    ?- help.
    ?- map.
+   ?- web.            (browser interface, needs webui.pl next to the game)
    ==================================================================== */
+
+/* --- the optional browser interface --------------------------------- */
+start_web_ui(Port) :-
+    (   integer(Port), Port > 0
+    ->  true
+    ;   writeln('  web(Port): the port has to be a positive integer.'),
+        fail
+    ).
+start_web_ui(Port) :-
+    (   game_dir(G),
+        directory_file_path(G, 'webui.pl', File),
+        exists_file(File)
+    ->  catch(use_module(File, [serve/1]), UnitError,
+              ( print_message(warning, UnitError), fail ))
+    ;   writeln('  webui.pl is not next to lastloop.pl, so there is no browser interface.'),
+        fail
+    ),
+    (   catch(webui:serve(Port), ServeError,
+              ( print_message(warning, ServeError), fail ))
+    ->  true
+    ;   writeln('  The browser interface could not start; the text game is unaffected.')
+    ).

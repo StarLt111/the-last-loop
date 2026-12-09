@@ -65,6 +65,21 @@ viva, with 25 rehearsed questions: [`docs/PRESENTATION.en.md`](docs/PRESENTATION
 A phone-sized bilingual sheet (works offline):
 <https://starlt111.github.io/the-last-loop/viva.html>
 
+### Browser interface (optional)
+
+The text game is the submission; the browser front end sits beside it and is not zipped.
+From inside the game:
+
+```
+?- web.
+```
+
+then open <http://localhost:8080/> (`web(8091)` picks another port). It needs nothing beyond
+SWI-Prolog: the page comes from `library(http/http_server)`, and every button posts the same
+command string to the same `dispatch/1` the terminal uses, so a refusal reads identically.
+`webui.pl`, `webui.css` and `webui.js` have to sit next to the game; without them the text
+game is unaffected and still says so.
+
 ### Layout
 
 | Path | What it is |
