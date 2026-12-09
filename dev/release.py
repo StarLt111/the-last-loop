@@ -78,6 +78,29 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_190 = """## The Last Loop 1.9.0 / 末班环线 1.9.0
+
+A browser front end, and a planner that explains itself / 浏览器界面与更明确的规划器提示
+
+### Added / 新增
+
+- `web.` starts an optional browser front end: one page, `/api/state`, `/api/cmd`, `/api/new`,
+  served by SWI's own `library(http/http_server)`.  Every command goes through the same
+  `dispatch/1` as the terminal, so refusals read identically.  Not part of the submission zip.
+  在游戏里输入 `web.` 即启动可选的浏览器界面：一个页面加三个 JSON 接口，由 SWI 自带的
+  `library(http/http_server)` 提供；命令走终端的同一个 `dispatch/1`，提示信息一字不差。
+  这三个文件不属于提交的五个文件。
+
+### Fixed / 修复
+
+- Starting without `LASTLOOP_PYTHON` now finds the interpreter (`py -3`, `python`, `python3`),
+  proves once that `pyperplan` imports, caches the answer and prints it on the first line of
+  the run and of `status.`.  When none works, the message names what was tried and why.
+  未设置 `LASTLOOP_PYTHON` 时会依次尝试 `py -3`、`python`、`python3`，验证 `pyperplan` 可导入，
+  结果缓存并在开局第一行与 `status.` 中显示；全都不行时逐条说明试过什么、为什么失败。
+
+"""
+
 NOTES_180 = """## The Last Loop 1.8.0 / 末班环线 1.8.0
 
 Testing stage / 测试阶段
@@ -301,6 +324,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.9.0', '1.9.0 - browser front end, honest planner lookup / 浏览器界面', NOTES_190, tk)
     create('v1.8.0', '1.8.0 - the C stage: one script, 48 checks / C 阶段', NOTES_180, tk)
     create('v1.7.0', '1.7.0 - evidence in the report / 报告补证据', NOTES_170, tk)
     create('v1.6.1', '1.6.1 - honest re-planning and reproducible plans / 可复现的计划', NOTES_161, tk)
