@@ -33,7 +33,13 @@ export LASTLOOP_PYTHON=$(which python) # 只有规划器不在默认解释器里
 ```
 
 `run.sh`（POSIX）与 `run.cmd`（Windows）把 `LASTLOOP_BUILD` 指到临时目录，运行产物不落在
-源码树里。
+源码树里；两个脚本还会自己找解释器：先看 `PATH` 上的 `swipl`，再看 `swipl/` 或
+`vendor/swipl/`（游戏目录内或上一级）里的便携版，最后看常见安装位置。实在找不到会打印说明
+并停住等按键，不会一闪而过。
+
+**Windows 最省事的用法**：双击 `run.cmd`。若提示缺少 SWI-Prolog，从
+<https://www.swi-prolog.org/download/stable> 装一个（勾选 *add to PATH*），或把便携版解压到
+`lastloop.pl` 旁边的 `vendor\swipl\`。
 
 然后输入 `map.`、`look.`、`drive(l3).`、`take(wrench).`……
 

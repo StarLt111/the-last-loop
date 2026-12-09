@@ -36,7 +36,14 @@ export LASTLOOP_PYTHON=$(which python) # only if the planner is not on the defau
 ```
 
 `run.sh` (POSIX) and `run.cmd` (Windows) keep the run-time files out of the checkout by
-pointing `LASTLOOP_BUILD` at a directory under the temp area.
+pointing `LASTLOOP_BUILD` at a directory under the temp area.  They also find the
+interpreter themselves: `swipl` on `PATH` first, then a portable copy in `swipl/` or
+`vendor/swipl/` (next to the game, or one level up), then the usual install locations.  If
+none is found they say so and wait for a key instead of closing the window.
+
+**Windows, the short version:** double-click `run.cmd`.  If it reports that SWI-Prolog is
+missing, install it from <https://www.swi-prolog.org/download/stable> (tick *add to PATH*),
+or unpack the portable build into `vendor\swipl\` next to `lastloop.pl`.
 
 Then type `map.`, `look.`, `drive(l3).`, `take(wrench).` …
 

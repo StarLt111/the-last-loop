@@ -12,6 +12,23 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `run.cmd` / `run.sh` no longer assume `swipl` is on `PATH`: both look for the interpreter in
+  `swipl\`, `vendor\swipl\` (next to the game or one level up) and the default install
+  directories, accept `LASTLOOP_SWIPL` to force one, and the Windows launcher now prints a
+  readable message and waits for a key instead of closing the window when nothing is found.
+  A machine without SWI-Prolog installed is the most common reason the game "does not start".
+
+### 中文
+
+- `run.cmd` / `run.sh` 不再假定 `swipl` 在 `PATH` 上：两个脚本会依次在 `swipl\`、
+  `vendor\swipl\`（游戏目录或上一级）和默认安装目录里找解释器，也接受 `LASTLOOP_SWIPL`
+  强制指定；Windows 启动器在找不到解释器时打印说明并停住等按键，不再一闪而过。
+  **本机没装 SWI-Prolog 是"游戏跑不起来"最常见的原因**。
+- 新增 `docs/USAGE*.md` §3.1「起不来的时候先看这三行」故障对照表，以及 `dev/try_run.bat`
+  启动器自检脚本。
+
 ### Added
 
 - `docs/OPERATIONS.md` and `docs/OPERATIONS.en.md`: a command-by-command manual - syntax, cost,

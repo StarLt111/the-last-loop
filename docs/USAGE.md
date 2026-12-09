@@ -134,6 +134,21 @@ LASTLOOP_BUILD=/tmp/lastloop swipl -f lastloop.pl -g start
 `<临时目录>/lastloop-build`，命令行参数会原样转给 swipl。若目标目录建不出来，游戏会
 提示一次并退回游戏目录下的 `build/`。
 
+### 3.1 起不来的时候先看这三行
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 双击 `run.cmd` 窗口一闪就没 | 脚本没找到解释器，旧版直接 `exit` | 现在的 `run.cmd` 会打印原因并 `pause`；按提示装 SWI 或放一份便携版 |
+| `'swipl' 不是内部或外部命令` | Windows 的 `PATH` 里没有 SWI-Prolog | 装 SWI 时勾选 *add to PATH*；或不改 `PATH`，直接用 `run.cmd`（它会去 `swipl\`、`vendor\swipl\`、`..\swipl\` 和默认安装目录里找） |
+| 能开局，但每回合都提示 `the adversaries improvise` | 找不到带 pyperplan 的 Python | `set LASTLOOP_PYTHON=C:\Python312\python.exe`（该解释器里 `import pyperplan` 要能成功），详见 §2.4 |
+
+只想确认解释器能不能用，不启动游戏：
+
+```bash
+swipl --version          # 或 "C:\Program Files\swipl\bin\swipl.exe" --version
+python -c "import pyperplan; print(pyperplan.__version__)"
+```
+
 ---
 
 ## 4. 界面导读

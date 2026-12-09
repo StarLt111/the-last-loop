@@ -86,6 +86,21 @@ LASTLOOP_BUILD=/tmp/lastloop swipl -f lastloop.pl -g start
 If the directory cannot be created the game says so once and falls back to `build/`
 next to the game.
 
+### 3.1 When it will not start
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| Double-clicking `run.cmd` flashes a window and nothing else | the script could not find an interpreter and simply exited | the current `run.cmd` prints the reason and waits for a key; install SWI or drop in a portable copy |
+| `'swipl' is not recognized as an internal or external command` | no SWI-Prolog on the Windows `PATH` | tick *add to PATH* when installing, or do not touch `PATH` at all and use `run.cmd`, which also looks in `swipl\`, `vendor\swipl\`, `..\swipl\` and the default install directories |
+| The game starts, but every turn says `the adversaries improvise` | no Python with pyperplan was found | `set LASTLOOP_PYTHON=C:\Python312\python.exe`, where `import pyperplan` must succeed - see §2.4 |
+
+To check the two interpreters without starting the game:
+
+```bash
+swipl --version          # or "C:\Program Files\swipl\bin\swipl.exe" --version
+python -c "import pyperplan; print(pyperplan.__version__)"
+```
+
 ## 4. Reading the screen
 
 ```
