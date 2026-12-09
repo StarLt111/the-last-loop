@@ -1,0 +1,7 @@
+# Keep the shell scripts and the Prolog source line-ending-stable so the game
+# runs from a clone on any platform: a CRLF shebang is not an interpreter.
+*.sh    text eol=lf
+*.pl    text eol=lf
+*.pddl  text eol=lf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
