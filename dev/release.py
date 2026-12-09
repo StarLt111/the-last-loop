@@ -78,6 +78,18 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_191 = """## The Last Loop 1.9.1 / 末班环线 1.9.1
+
+Planner diagnostics / 规划器诊断
+
+### Fixed / 修复
+
+- If no planner is found the game now prints the interpreters it actually tried,
+  for example `Tried: python, py.`, so the missing piece is visible at a glance.
+  找不到规划器时会打印真正试过的解释器（如 `Tried: python, py.`），一眼看得出缺什么。
+
+"""
+
 NOTES_190 = """## The Last Loop 1.9.0 / 末班环线 1.9.0
 
 A browser front end, and a planner that explains itself / 浏览器界面与更明确的规划器提示
@@ -324,6 +336,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.9.1', '1.9.1 - name the interpreters that were tried / 规划器诊断', NOTES_191, tk)
     create('v1.9.0', '1.9.0 - browser front end, honest planner lookup / 浏览器界面', NOTES_190, tk)
     create('v1.8.0', '1.8.0 - the C stage: one script, 48 checks / C 阶段', NOTES_180, tk)
     create('v1.7.0', '1.7.0 - evidence in the report / 报告补证据', NOTES_170, tk)
