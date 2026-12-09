@@ -54,6 +54,19 @@ clear(l2,l3). drive(l3). take(wrench). clear(l3,l1). drive(l1). clear(l1,l4).
 drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 ```
 
+### Portable demo pack (nothing to install)
+
+The release asset [`TheLastLoop-Portable-win64-v1.9.2.zip`](https://github.com/StarLt111/the-last-loop/releases/download/v1.9.2/TheLastLoop-Portable-win64-v1.9.2.zip)
+is a 27 MB folder for an x64 Windows machine with no SWI-Prolog and no Python: it carries
+both run times, the game, the optional browser page and the report. Unzip it anywhere and
+
+- double-click `TheLastLoop.cmd` - the text game (`drive(l3).`, `look.`, `quit.`);
+- double-click `TheLastLoop-Web.cmd` - the same game plus the browser page on
+  <http://localhost:8080/>.
+
+Nothing is downloaded at run time: the launchers pin `LASTLOOP_SWIPL`, `LASTLOOP_PYTHON`
+and `LASTLOOP_BUILD` themselves.
+
 The four fixed demonstrations: `start(win)` (win, 201), `start(lose)` (the Scavenger takes
 the fuse, 25), `start(recover)` (survive a seizure and still win, 163), `start(deadline)`
 (never leave the platform, 5). `easy.` / `normal.` / `hard.` change the tolerance.

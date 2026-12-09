@@ -1,5 +1,7 @@
 # runtime output
 build/
+dist/
+_ptest/
 *.soln
 submission/
 *.zip

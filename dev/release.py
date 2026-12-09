@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 REPO = 'StarLt111/the-last-loop'
@@ -347,9 +348,45 @@ def create(tag, name, body, tok):
         print('failed  %-7s HTTP %s %s' % (tag, exc.code, detail))
 
 
+def gh(method, path, tk, payload=None):
+    """One API call; returns the decoded JSON (or an empty dict)."""
+    data = json.dumps(payload).encode('utf-8') if payload is not None else None
+    req = urllib.request.Request(
+        'https://api.github.com/repos/%s%s' % (REPO, path), data=data, method=method,
+        headers={'Authorization': 'Bearer ' + tk,
+                 'Accept': 'application/vnd.github+json',
+                 'Content-Type': 'application/json',
+                 'User-Agent': 'lastloop-release'})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        raw = resp.read()
+    return json.loads(raw) if raw.strip() else {}
+
+
+def upload(tag, path, tk):
+    """Attach a file to the release for TAG, replacing an asset of the same name."""
+    name = os.path.basename(path)
+    rel = gh('GET', '/releases/tags/' + tag, tk)
+    for a in rel.get('assets', []):
+        if a['name'] == name:
+            gh('DELETE', '/releases/assets/%d' % a['id'], tk)
+    with open(path, 'rb') as fh:
+        data = fh.read()
+    url = 'https://uploads.github.com/repos/%s/releases/%d/assets?name=%s' % (
+        REPO, rel['id'], urllib.parse.quote(name))
+    req = urllib.request.Request(url, data=data, method='POST')
+    req.add_header('Authorization', 'Bearer ' + tk)
+    req.add_header('Accept', 'application/vnd.github+json')
+    req.add_header('Content-Type', 'application/zip')
+    req.add_header('User-Agent', 'lastloop-release')
+    with urllib.request.urlopen(req, timeout=900) as resp:
+        body = json.loads(resp.read().decode())
+    print('asset %s -> %s (%.0f MB)' % (name, body['browser_download_url'], len(data) / 1048576))
+
+
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    upload('v1.9.2', 'dist/TheLastLoop-Portable-win64-v1.9.2.zip', tk)
     create('v1.9.2', '1.9.2 - the web front end actually runs / 浏览器界面修复', NOTES_192, tk)
     create('v1.9.1', '1.9.1 - name the interpreters that were tried / 规划器诊断', NOTES_191, tk)
     create('v1.9.0', '1.9.0 - browser front end, honest planner lookup / 浏览器界面', NOTES_190, tk)

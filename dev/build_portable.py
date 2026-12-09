@@ -1,0 +1,162 @@
+"""Build the portable Windows demo pack.
+
+    python dev/build_portable.py --swipl "D:/swipl" --python "D:/conda_envs/py312" --out dist
+
+The pack carries everything a machine without SWI-Prolog and without Python needs:
+
+    TheLastLoop-Portable/
+        TheLastLoop.cmd          text game
+        TheLastLoop-Web.cmd      text game plus the browser page
+        README-运行.txt
+        swipl/                   the SWI installation, copied whole
+        python/                  python.exe, its DLLs, the stdlib and pyperplan
+        game/                    lastloop.pl, the PDDL files, webui.*, report, transcript
+
+Both launchers pin LASTLOOP_SWIPL, LASTLOOP_PYTHON and LASTLOOP_BUILD, so the pack never
+depends on the machine it is unpacked on.  Nothing is downloaded while building either:
+the Python side is assembled from an existing installation, keeping only the standard
+library and the pure-Python pyperplan package.
+"""
+import argparse
+import os
+import shutil
+import zipfile
+
+GAME_FILES = [
+    'lastloop.pl', 'adversary_domain.pddl', 'adversary_problem.pddl',
+    'webui.pl', 'webui.css', 'webui.js', 'report.pdf', 'transcript.txt',
+]
+
+# the stdlib directories that only matter to a full Python install
+SKIP_LIB = {'site-packages', '__pycache__', 'idlelib', 'ensurepip', 'lib2to3',
+            'pydoc_data', 'test', 'tkinter', 'turtledemo'}
+
+LAUNCHER = '''@echo off\r
+setlocal\r
+set "HERE=%~dp0"\r
+set "LASTLOOP_SWIPL=%HERE%swipl\\bin\\swipl.exe"\r
+set "LASTLOOP_PYTHON=%HERE%python\\python.exe"\r
+set "LASTLOOP_BUILD=%TEMP%\\lastloop-build"\r
+cd /d "%HERE%game"\r
+if not exist "%LASTLOOP_SWIPL%" (\r
+  echo SWI-Prolog was not bundled; re-unzip the whole folder.\r
+  pause\r
+  exit /b 1\r
+)\r
+{extra}"%LASTLOOP_SWIPL%" -q -f lastloop.pl -g {goal}\r
+{tail}endlocal\r
+'''
+
+WEB_EXTRA = '''echo Starting the game and the browser interface on http://localhost:8080/\r
+echo Leave this window open; type quit. here to stop the server.\r
+start "" cmd /c "timeout /t 3 >nul & start http://localhost:8080/"\r
+'''
+
+README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
+
+不需要安装任何东西：SWI-Prolog 与 Python（含 pyperplan）都在这个文件夹里。
+
+1. 双击 TheLastLoop.cmd      文字版，按提示输入命令（drive(l3). look. quit.）
+2. 双击 TheLastLoop-Web.cmd  文字版 + 浏览器界面，自动打开 http://localhost:8080/
+3. 想先看规则：game\\report.pdf（英文报告），game\\transcript.txt（一次通关记录）
+
+演示用的固定剧本（输入后自动播放，不需要你操作）：
+   start(win).      必赢：9 回合通关，201 分
+   start(recover).  被抓一次仍然通关，163 分
+   start(lose).     必输：保险丝被抢走，25 分
+   start(deadline). 必输：耗尽 24 回合，5 分
+
+按难度开新局：easy.  normal.  hard.   换随机种子演示同一局：seed(9). 然后 start.
+其它命令：map. status. inventory. history. help. colour(off). demo(win). demo(lose).
+
+如果包被放进了带中文/空格的目录、而界面里的路径显示乱码，不影响游戏本身。
+"""
+
+
+def copy_tree(src, dst, skip=()):
+    os.makedirs(dst, exist_ok=True)
+    for name in os.listdir(src):
+        if name in skip:
+            continue
+        s, d = os.path.join(src, name), os.path.join(dst, name)
+        if os.path.isdir(s):
+            copy_tree(s, d)
+        else:
+            shutil.copy2(s, d)
+
+
+def build_python(env_dir, out):
+    """python.exe, the DLLs it loads, the stdlib and pyperplan - nothing else."""
+    os.makedirs(out, exist_ok=True)
+    for name in os.listdir(env_dir):
+        if name.endswith('.dll') or name in ('python.exe', 'python3.dll'):
+            shutil.copy2(os.path.join(env_dir, name), os.path.join(out, name))
+    copy_tree(os.path.join(env_dir, 'DLLs'), os.path.join(out, 'DLLs'))
+    lib = os.path.join(out, 'Lib')
+    copy_tree(os.path.join(env_dir, 'Lib'), lib, skip=SKIP_LIB)
+    site = os.path.join(lib, 'site-packages')
+    os.makedirs(site, exist_ok=True)
+    src_site = os.path.join(env_dir, 'Lib', 'site-packages')
+    for name in os.listdir(src_site):
+        if name.startswith('pyperplan'):
+            src, dst = os.path.join(src_site, name), os.path.join(site, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, dst)
+            else:
+                shutil.copy2(src, dst)
+
+
+def write_launchers(root):
+    with open(os.path.join(root, 'TheLastLoop.cmd'), 'w', newline='', encoding='ascii') as fh:
+        fh.write(LAUNCHER.format(extra='', goal='start', tail='if errorlevel 1 pause\r\n'))
+    with open(os.path.join(root, 'TheLastLoop-Web.cmd'), 'w', newline='', encoding='ascii') as fh:
+        fh.write(LAUNCHER.format(extra=WEB_EXTRA, goal='"start,dispatch(web)"', tail=''))
+    with open(os.path.join(root, 'README-运行.txt'), 'w', newline='\r\n', encoding='utf-8-sig') as fh:
+        fh.write(README)
+
+
+def zip_dir(root, path):
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for dirpath, _, files in os.walk(root):
+            for name in files:
+                full = os.path.join(dirpath, name)
+                z.write(full, os.path.relpath(full, os.path.dirname(root)).replace('\\', '/'))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--swipl', required=True, help='an SWI installation directory (holds bin/swipl.exe)')
+    ap.add_argument('--python', required=True, help='a Python installation or conda env (holds python.exe)')
+    ap.add_argument('--out', default='dist', help='where to write the folder and the zip')
+    ap.add_argument('--name', default='TheLastLoop-Portable')
+    args = ap.parse_args()
+
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = os.path.join(here, args.out, args.name)
+    if os.path.isdir(root):
+        shutil.rmtree(root)
+    os.makedirs(root)
+
+    print('swipl   ', args.swipl)
+    copy_tree(args.swipl, os.path.join(root, 'swipl'))
+    print('python  ', args.python)
+    build_python(args.python, os.path.join(root, 'python'))
+    print('game    ', here)
+    game = os.path.join(root, 'game')
+    os.makedirs(game)
+    for name in GAME_FILES:
+        shutil.copy2(os.path.join(here, name), os.path.join(game, name))
+    write_launchers(root)
+
+    tag = os.environ.get('LASTLOOP_TAG', 'v1.9.2')
+    out = os.path.join(here, args.out, '%s-win64-%s.zip' % (args.name, tag))
+    if os.path.exists(out):
+        os.remove(out)
+    zip_dir(root, out)
+    total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(root) for f in fs)
+    print('wrote   %s (%.0f MB unpacked, %.0f MB zipped)' % (out, total / 1048576,
+                                                            os.path.getsize(out) / 1048576))
+
+
+if __name__ == '__main__':
+    main()

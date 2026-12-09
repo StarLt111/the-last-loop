@@ -32,6 +32,16 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- A portable Windows demo pack (`TheLastLoop-Portable-win64-v1.9.2.zip`, attached to the
+  v1.9.2 release): bundled SWI-Prolog, a bundled Python 3.12 with pyperplan, the game, the
+  browser page and the report, plus two `.cmd` launchers. Nothing has to be installed and
+  nothing is downloaded at run time.
+  便携演示包（附在 v1.9.2 release 上）：自带 SWI-Prolog、带 pyperplan 的 Python 3.12、
+  游戏、浏览器页面和报告，外加两个 `.cmd` 启动脚本；不需要安装任何东西，运行时不联网。
+
+
 ### Fixed
 
 - `run.cmd` / `run.sh` no longer assume `swipl` is on `PATH`: both look for the interpreter in
