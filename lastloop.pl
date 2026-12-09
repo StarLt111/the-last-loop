@@ -2047,8 +2047,7 @@ start_web_ui(Port) :-
     ->  true
     ;   writeln('  web(Port): the port has to be a positive integer.'),
         fail
-    ).
-start_web_ui(Port) :-
+    ),
     (   game_dir(G),
         directory_file_path(G, 'webui.pl', File),
         exists_file(File)

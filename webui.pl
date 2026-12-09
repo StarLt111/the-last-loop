@@ -72,8 +72,8 @@ index_page(_Request) :-
                                   placeholder("drive(l3).  take(wrench).  restore.")]),
                            button([type(submit)], 'send') ]),
                     p([class(hint)],
-                      'Every command goes through the same dispatch/1 as the terminal, ',
-                      'so the refusals read exactly like the ones in the game.') ]) ])).
+                      [ 'Every command goes through the same dispatch/1 as the terminal, ',
+                        'so the refusals read exactly like the ones in the game.' ]) ]) ])).
 
 ui_dir(Dir) :-
     source_file(index_page(_), File),
@@ -93,7 +93,8 @@ api_new(_Request) :-
     with_mutex(lastloop,
                ( user:reset_state(normal),
                  catch(with_output_to(string(_), user:opening_note), _, true) )),
-    reply_json(snapshot).
+    snapshot(State),
+    reply_json(State).
 
 api_cmd(Request) :-
     http_parameters(Request, [ c(Cmd, []) ]),
@@ -124,10 +125,11 @@ run_term(Cmd) :-
 /* --- the state as a dict -------------------------------------------- */
 
 snapshot(
-    _{ turn: Turn, power: Power, capacity: Cap, load: Load, at: Here,
+    _{ turn: Turn, limit: Limit, power: Power, capacity: Cap, load: Load, at: Here,
        warden: Warden, scavenger: Scavenger, over: Over,
        map: Map, log: Log }) :-
     user:turns(Turn),
+    ( user:turn_limit(Limit) -> true ; Limit = 24 ),
     user:energy(Power),
     ( user:power_cap(Cap) -> true ; Cap = 28 ),
     load_kg(Load),

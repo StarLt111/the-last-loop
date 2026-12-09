@@ -5,11 +5,14 @@ const $ = id => document.getElementById(id);
 const log = () => $('log');
 
 function paint(s) {
-  $('turn').textContent = 'turn ' + s.turn + '/24';
+  $('turn').textContent = 'turn ' + s.turn + '/' + s.limit;
   $('power').textContent = 'power ' + s.power + '/' + s.capacity;
   $('load').textContent = 'load ' + s.load + ' kg';
   $('where').textContent = 'at ' + s.at;
   $('watch').textContent = s.warden ? 'w ' + s.warden + '   s ' + s.scavenger : '';
+  $('cmd').disabled = !!s.over;
+  $('cmd').placeholder = s.over ? 'the run is over - press new game'
+                                : 'drive(l3).  take(wrench).  restore.';
   $('map').textContent = s.map;
   log().classList.toggle('over', !!s.over);
 }

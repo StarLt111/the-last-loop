@@ -10,6 +10,17 @@ All notable changes to this project. Format follows
 
 ---
 
+## [1.9.2] - 2026-12-09
+
+### Fixed
+
+- `web.` actually starts the server now: the port check was written as a separate clause and
+  swallowed the call. The page's hint paragraph was a malformed HTML term, `/api/new` returned
+  the atom `snapshot` instead of the state, and the interface hard-coded a 24-turn run and kept
+  taking input after the game ended.
+  `web.` 现在真的能启动：端口检查写成了独立子句把调用吞掉；页面的提示段落是残缺的 HTML 项；
+  `/api/new` 返回的是原子 `snapshot`；界面把 24 回合写死，且游戏结束后输入框仍然可用。
+
 ## [1.9.1] - 2026-12-09
 
 ### Fixed
