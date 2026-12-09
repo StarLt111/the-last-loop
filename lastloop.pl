@@ -969,6 +969,7 @@ solve_try([Spec | Rest], Domain, Problem, Actions) :-
    whether the cars are actually planned or merely improvising.  The
    probe is one cheap interpreter call, not a planning run. */
 :- dynamic planner_probed/0.
+:- dynamic planner_tried/1.
 
 planner_probe :-
     (   planner_probed
@@ -983,6 +984,7 @@ planner_probe :-
 
 probe_specs([]).
 probe_specs([Spec | Rest]) :-
+    assertz(planner_tried(Spec)),
     (   probe_backend(Spec)
     ->  assertz(planner_backend(Spec))
     ;   probe_specs(Rest)
@@ -1001,12 +1003,22 @@ probe_backend(exe(Exe)) :-
           _, fail).
 
 planner_line :-
+    planner_probe,
     (   planner_backend(B)
     ->  format("  Planner: ~w.~n", [B])
     ;   writeln('  Planner: none found - the cars will improvise.'),
+        findall(L, ( planner_tried(T), spec_label(T, L) ), Tried),
+        (   Tried == []
+        ->  true
+        ;   atomic_list_concat(Tried, ', ', Shown),
+            format("           Tried: ~w.~n", [Shown])
+        ),
         writeln('           Set LASTLOOP_PYTHON to a Python that can import pyperplan'),
         writeln('           (docs/USAGE.md section 2.4), or install the pyperplan package.')
     ).
+
+spec_label(python(P), P) :- !.
+spec_label(exe(E), E).
 
 call_planner(Spec, Domain, Problem, Actions) :-
     catch(call_with_time_limit(25, run_backend(Spec, Domain, Problem, Actions)),

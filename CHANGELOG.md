@@ -10,6 +10,15 @@ All notable changes to this project. Format follows
 
 ---
 
+## [1.9.1] - 2026-12-09
+
+### Fixed
+
+- When no planner can be found the game now prints the interpreters it actually tried, e.g.
+  `Tried: python, py.`, instead of only telling the player to set `LASTLOOP_PYTHON`.
+  找不到规划器时，游戏会打印真正试过的解释器（如 `Tried: python, py.`），
+  而不是只提示设置 `LASTLOOP_PYTHON`。
+
 ## [Unreleased]
 
 ### Fixed
