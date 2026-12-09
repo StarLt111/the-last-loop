@@ -78,6 +78,20 @@ NOTES_120 = """## The Last Loop 1.2.0 / 末班环线 1.2.0
 - the status line no longer starts with a newline inside the coloured span.
 """
 
+NOTES_192 = """## The Last Loop 1.9.2 / 末班环线 1.9.2
+
+The browser front end actually runs / 浏览器界面真正可用
+
+### Fixed / 修复
+
+- `web.` starts the server (the port check used to swallow the call), the page renders its hint
+  paragraph, `/api/new` returns the state, the turn counter follows the chosen difficulty and
+  the input box stops accepting commands once the run is over.
+  `web.` 能启动服务；页面提示段落正常渲染；`/api/new` 返回状态；回合数跟随难度；
+  一局结束后输入框不再接受命令。
+
+"""
+
 NOTES_191 = """## The Last Loop 1.9.1 / 末班环线 1.9.1
 
 Planner diagnostics / 规划器诊断
@@ -336,6 +350,7 @@ def create(tag, name, body, tok):
 if __name__ == '__main__':
     tk = token()
     print('token: %d chars, %s…' % (len(tk), tk[:4]))
+    create('v1.9.2', '1.9.2 - the web front end actually runs / 浏览器界面修复', NOTES_192, tk)
     create('v1.9.1', '1.9.1 - name the interpreters that were tried / 规划器诊断', NOTES_191, tk)
     create('v1.9.0', '1.9.0 - browser front end, honest planner lookup / 浏览器界面', NOTES_190, tk)
     create('v1.8.0', '1.8.0 - the C stage: one script, 48 checks / C 阶段', NOTES_180, tk)
