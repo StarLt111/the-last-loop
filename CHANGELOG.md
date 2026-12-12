@@ -10,6 +10,26 @@ All notable changes to this project. Format follows
 
 ---
 
+## [1.9.5] - 2026-12-13
+
+### Fixed / 修复
+
+- **The browser page opens on its own, and the console stays put.** The launchers no longer hand
+  the URL to a hidden PowerShell that closed the console underneath the game; a small helper
+  window polls until the port answers, then opens the page with `start`, and the launcher window
+  keeps its output and waits for a key press. `web.` prints `http://127.0.0.1:<port>/` and the
+  port it actually got is written to `$LASTLOOP_BUILD/port.txt` so the helper cannot knock on the
+  wrong door.
+  **浏览器页面自行打开，控制台不再消失**：启动器不再把 URL 交给隐藏的 PowerShell（那会关掉
+  游戏自己的控制台）；新加一个最小化小窗口轮询端口，端口应答后再用 `start` 打开页面，启动器
+  窗口保留输出并等待按键。`web.` 会打印实际地址，实际端口写入 `port.txt`。
+- **`start(Tag)` behaves the same from the prompt and on the command line.** `restart_into/1`
+  skipped the goal-term build that a patrolling Warden uses to draw a random link, so
+  `start(recover).` replayed a slightly different game than `swipl ... -g "start(recover)"` with the
+  same seed (167 instead of the documented 163). The two paths are now bit-for-bit identical.
+  **在提示符里敲 `start(Tag)` 与命令行 `-g` 启动现在是同一局**：`restart_into/1` 原先漏掉了
+  "构建目标"那一步（巡逻目标会抽一条随机轨道），同一种子会玩出 167 分而不是文档里的 163 分。
+
 ## [1.9.4] - 2026-12-13
 
 ### Fixed

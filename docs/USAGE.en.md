@@ -62,9 +62,9 @@ true.
 - `start(win).` `start(lose).` `start(recover).` `start(deadline).` open a fixed
   demonstration; `start(easy).` and friends open a difficulty.
 - `reset_state.` gives a clean second game without printing the banner again.
-- Restarting inside a running session (`easy.`, `demo(win).`, ...) reseeds the dice: a fresh
-  session is bit-for-bit reproducible, a mid-session restart can shift the whole run by one
-  random event (a few points of score).
+- Restarting inside a running session (`easy.`, `demo(win).`, ...) reseeds the dice and runs the
+  same initialisation as `swipl ... -g "start(Tag)"`, so a scenario plays out identically from
+  either entry point.
 - `quit.` leaves the loop.
 
 ### Running without writing into the checkout

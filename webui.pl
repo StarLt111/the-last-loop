@@ -38,7 +38,18 @@ serve(Port) :-
     format('  The Last Loop is being served at ~w~n', [Url]),
     format('  Leave this window open; type quit. here to stop the server.~n~n', []),
     wait_for_port(Port, 60),
-    open_browser(Url).
+    maybe_open_browser(Url).
+
+%!  maybe_open_browser(+Url) is det.
+%
+%   The portable launcher opens the page itself, once the port is known, and sets
+%   LASTLOOP_OPEN_BROWSER=0 so two tabs do not fight for the same screen.
+maybe_open_browser(Url) :-
+    (   catch(getenv('LASTLOOP_OPEN_BROWSER', Flag), _, fail),
+        Flag == '0'
+    ->  true
+    ;   open_browser(Url)
+    ).
 
 %!  wait_for_port(+Port, +Tries) is det.
 %

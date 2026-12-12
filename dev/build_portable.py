@@ -53,23 +53,42 @@ pause\r
 endlocal\r
 '''
 
-WEB_EXTRA = '''echo Starting the game and the browser interface on http://127.0.0.1:8080/\r
-echo Leave this window open; type quit. here to stop the server.\r
-start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%HERE%open-page.ps1"\r
+WEB_EXTRA = '''set "LASTLOOP_OPEN_BROWSER=0"\r
+echo Starting the game and the browser interface.  Leave this window open.\r
+if exist "%LASTLOOP_BUILD%\\port.txt" del "%LASTLOOP_BUILD%\\port.txt"\r
+start "" /min "%HERE%open-page.cmd"\r
 '''
 
-# Waits for the server to answer before opening a browser, so the page never
-# lands on "cannot reach this site" because the planner was still starting.
-OPEN_PAGE = '''param([int]$Port = 8080)
-$url = "http://127.0.0.1:$Port/"
-for ($i = 0; $i -lt 60; $i++) {
-    try {
-        $response = Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 $url
-        if ($response.StatusCode -eq 200) { break }
-    } catch { }
-    Start-Sleep -Milliseconds 500
-}
-Start-Process $url
+# The helper that opens the page runs in its own minimised window: it never
+# touches the console the game owns (a hidden PowerShell child used to take the
+# whole console down with it, which looked like the game crashing on start).
+# It waits for the port the server actually took, then polls until the page
+# answers, so the browser never lands on "cannot reach this site".
+OPEN_PAGE = '''@echo off\r
+setlocal\r
+set "PORTFILE=%LASTLOOP_BUILD%\\port.txt"\r
+set /a TRIES=0\r
+:waitport\r
+if exist "%PORTFILE%" goto readport\r
+set /a TRIES+=1\r
+if %TRIES% GEQ 60 exit /b 1\r
+ping -n 2 127.0.0.1 >nul\r
+goto waitport\r
+:readport\r
+set "PORT="\r
+set /p PORT=<"%PORTFILE%"\r
+if "%PORT%"=="" exit /b 1\r
+set /a TRIES=0\r
+:waitpage\r
+curl -s -m 1 -o nul "http://127.0.0.1:%PORT%/"\r
+if not errorlevel 1 goto open\r
+set /a TRIES+=1\r
+if %TRIES% GEQ 40 exit /b 1\r
+ping -n 2 127.0.0.1 >nul\r
+goto waitpage\r
+:open\r
+start "" "http://127.0.0.1:%PORT%/"\r
+exit /b 0\r
 '''
 
 README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
@@ -77,8 +96,9 @@ README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
 不需要安装任何东西：SWI-Prolog 与 Python（含 pyperplan）都在这个文件夹里。
 
 1. 双击 TheLastLoop.cmd      文字版，按提示输入命令（drive(l3). look. quit.）
-2. 双击 TheLastLoop-Web.cmd  文字版 + 浏览器界面，自动打开 http://127.0.0.1:8080/
-   （浏览器没自动弹出来时，手动在地址栏输入 http://127.0.0.1:8080/ 即可）
+2. 双击 TheLastLoop-Web.cmd  文字版 + 浏览器界面，1-2 秒内自动打开浏览器
+   （地址一般是 http://127.0.0.1:8080/；8080 被占用会自动换到 8081 等，
+   窗口里会打印实际地址；没弹出来就手动输入那一行）
 3. 想先看规则：game\\report.pdf（英文报告），game\\transcript.txt（一次通关记录）
 
 演示用的固定剧本（输入后自动播放，不需要你操作）：
@@ -132,7 +152,7 @@ def write_launchers(root):
         fh.write(LAUNCHER.format(extra='', goal='start', tail=''))
     with open(os.path.join(root, 'TheLastLoop-Web.cmd'), 'w', newline='', encoding='ascii') as fh:
         fh.write(LAUNCHER.format(extra=WEB_EXTRA, goal='start,dispatch(web)', tail=''))
-    with open(os.path.join(root, 'open-page.ps1'), 'w', newline='\r\n', encoding='utf-8') as fh:
+    with open(os.path.join(root, 'open-page.cmd'), 'w', newline='', encoding='ascii') as fh:
         fh.write(OPEN_PAGE)
     with open(os.path.join(root, 'README-运行.txt'), 'w', newline='\r\n', encoding='utf-8-sig') as fh:
         fh.write(README)

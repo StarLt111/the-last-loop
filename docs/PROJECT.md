@@ -51,6 +51,7 @@
 | A7 | 程序要能在不同电脑/系统上跑 | 无绝对路径；规划器后端按 `PATH`/环境变量/`vendor/` 多路探测；缺规划器时降级 | ✅（详见 G4） |
 | A8 | 用 pyperplan 或声明所用工具/版本/PDDL 版本 | pyperplan 2.1 + PDDL 1.2（STRIPS），报告第 2、4 节写明 | ✅ |
 | A9 | （非评分表要求，自加）规则可回归验证 | `tests/test_lastloop.pl` 24 个 `plunit` 用例 + `tests/test_domain_sync.pl` 12 个一致性用例；`swipl -q tests/run_tests.pl` 退出码非零即失败 | ✅ |
+| A14 | 提示符里敲 `start(recover).` 与命令行 `-g start(recover)` 必须是同一局 | `restart_into/1` 补上 `dump_baseline_problem(false)`：构建目标时巡逻目标会抽一条随机轨道，漏掉这一步两条入口就错开一个随机事件（163 分变成 167 分） | ✅ |
 | A12 | 对手不该每局都一样 | `temper/2` 三种脾气决定 `goal_candidates/1` 的候选顺序；计划用尽时 `idle_sweep/1` 以 55% 概率扫线；两者都走全局随机流，固定种子仍可复现 | ✅ |
 | A11 | 换机器 / 只读目录也要能跑（评分表硬条款） | `LASTLOOP_BUILD` 把动态 problem、`.soln`、`planner.log` 全部挪出源码树；`run.sh`/`run.cmd` 默认指到 `<temp>/lastloop-build`；目录不可用时提示一次并退回 `build/` | ✅ |
 | A10 | 动作校验器与 PDDL 域不得各说各话 | `tests/pddl_domain.pl` 在测试时读 `adversary_domain.pddl`，每个世界枚举 130 个动作实例，断言 `legal/1 ⇔ 域前置条件`；五个世界（开局/玩家持保险丝/有焊点/Scavenger 持保险丝/对局结束） | ✅ |

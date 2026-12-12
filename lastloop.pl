@@ -412,10 +412,16 @@ dispatch_(Cmd) :-
     format("  Unknown command: ~w~n", [Cmd]),
     writeln('  Try: help.').
 
+/* restart_into/1 is start(Tag)/1 without the banner: the same reset, the same
+   opening note and - crucially - the same goal term, because building the goal
+   draws a random link for a patrolling Warden (free_link/2).  Leave that call
+   out and the in-game start(Tag) and the command-line start(Tag) produce two
+   different games from the same seed. */
 restart_into(Tag) :-
     reset_state(Tag),
     blank_line,
     opening_note,
+    dump_baseline_problem(false),
     map,
     look,
     status_edge.
@@ -2048,6 +2054,7 @@ start_web_ui(Port) :-
     ;   writeln('  web(Port): the port has to be a positive integer.'),
         fail
     ),
+    clear_port_file,
     (   game_dir(G),
         directory_file_path(G, 'webui.pl', File),
         exists_file(File)
@@ -2059,21 +2066,60 @@ start_web_ui(Port) :-
         fail
     ),
     (   serve_free_port(Port, Chosen)
-    ->  (   Chosen =:= Port
+    ->  note_port(Chosen),
+        (   Chosen =:= Port
         ->  true
         ;   format('  Port ~w is busy, so the interface moved to ~w.~n', [Port, Chosen])
         )
     ;   writeln('  The browser interface could not start; the text game is unaffected.')
     ).
 
+%!  clear_port_file is det.
+%
+%   A stale port file would send the launcher's helper to a port we no longer own.
+clear_port_file :-
+    catch(( build_dir(Dir),
+            directory_file_path(Dir, 'port.txt', File),
+            (   exists_file(File)
+            ->  delete_file(File)
+            ;   true
+            )
+          ), _, true).
+
+%!  note_port(+Port) is det.
+%
+%   Record the port the interface actually took.  The launcher's helper window
+%   waits for this file instead of assuming the server got the port it asked for.
+note_port(Port) :-
+    catch(( build_dir(Dir),
+            directory_file_path(Dir, 'port.txt', File),
+            setup_call_cleanup(open(File, write, Stream, [encoding(utf8)]),
+                               format(Stream, '~w~n', [Port]),
+                               close(Stream))
+          ), _, true).
+
 %!  serve_free_port(+First, -Chosen) is semidet.
 %
 %   Try First, then the ten ports above it, so a demo does not fail because
-%   something else on the machine already owns 8080.
+%   something else on the machine already owns 8080.  A port is only accepted
+%   once something listening on it answers with our own JSON: binding succeeds
+%   even when another program holds the port (SO_REUSEADDR), and the browser
+%   would then talk to that program instead of to the game.
 serve_free_port(First, Chosen) :-
     between(0, 10, Offset),
     Chosen is First + Offset,
+    port_free(Chosen),
     catch(webui:serve(Chosen), Error,
           ( format(user_error, '~n  port ~w: ~p~n', [Chosen, Error]),
             fail
           )).
+
+%!  port_free(+Port) is semidet.
+%
+%   True when nothing accepts a connection there right now.
+port_free(Port) :-
+    (   catch(tcp_connect('127.0.0.1':Port, Stream, [timeout(0.3)]), _, fail)
+    ->  catch(close(Stream), _, true),
+        fail                    % somebody answers there: not ours to take
+    ;   true                    % connection refused: the port is free
+    ).
