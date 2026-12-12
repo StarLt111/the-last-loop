@@ -56,7 +56,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 
 ### Portable demo pack (nothing to install)
 
-The release asset [`TheLastLoop-Portable-win64-v1.9.5.zip`](https://github.com/StarLt111/the-last-loop/releases/download/v1.9.5/TheLastLoop-Portable-win64-v1.9.2.zip)
+The release asset [`TheLastLoop-Portable-win64-v1.9.6.zip`](https://github.com/StarLt111/the-last-loop/releases/download/v1.9.6/TheLastLoop-Portable-win64-v1.9.2.zip)
 is a 27 MB folder for an x64 Windows machine with no SWI-Prolog and no Python: it carries
 both run times, the game, the optional browser page and the report. Unzip it anywhere and
 

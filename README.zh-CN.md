@@ -52,7 +52,7 @@ drive(l4). drop(lamp). take(fuse). challenge. clear(l4,l5). drive(l5). restore.
 
 ### 便携演示包（不需要安装任何东西）
 
-Release 里的 [`TheLastLoop-Portable-win64-v1.9.5.zip`](https://github.com/StarLt111/the-last-loop/releases/download/v1.9.5/TheLastLoop-Portable-win64-v1.9.2.zip)
+Release 里的 [`TheLastLoop-Portable-win64-v1.9.6.zip`](https://github.com/StarLt111/the-last-loop/releases/download/v1.9.6/TheLastLoop-Portable-win64-v1.9.2.zip)
 是 27 MB 的文件夹，面向没有装 SWI-Prolog、也没有装 Python 的 x64 Windows 机器：两个运行时、
 游戏本体、可选的浏览器页面和报告都在里面。解压到任意目录后
 
