@@ -10,6 +10,22 @@ All notable changes to this project. Format follows
 
 ---
 
+## [1.9.3] - 2026-12-13
+
+### Fixed
+
+- The browser page opens on a machine where the old launcher did not. The server now binds the
+  loopback address only (no Windows firewall prompt), `serve/1` waits until the port actually
+  answers before it returns, and the portable launcher polls the page with PowerShell before it
+  starts the browser - so the tab no longer lands on "this site cannot be reached" while the
+  planner is still warming up.
+- A busy port is survived instead of fatal: the interface walks up to ten ports and reports the
+  one it took, so `web.` on a machine already running something on 8080 still opens.
+
+### Changed
+
+- `LASTLOOP_NO_BROWSER=1` stops the server from opening a browser window of its own.
+
 ## [1.9.2] - 2026-12-09
 
 ### Fixed

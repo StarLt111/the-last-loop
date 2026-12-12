@@ -62,7 +62,8 @@ both run times, the game, the optional browser page and the report. Unzip it any
 
 - double-click `TheLastLoop.cmd` - the text game (`drive(l3).`, `look.`, `quit.`);
 - double-click `TheLastLoop-Web.cmd` - the same game plus the browser page on
-  <http://localhost:8080/>.
+  <http://127.0.0.1:8080/>. The launcher waits for the port to answer before it opens the
+  browser, and if the tab does not appear the address is printed in the game window.
 
 Nothing is downloaded at run time: the launchers pin `LASTLOOP_SWIPL`, `LASTLOOP_PYTHON`
 and `LASTLOOP_BUILD` themselves.
@@ -87,7 +88,8 @@ From inside the game:
 ?- web.
 ```
 
-then open <http://localhost:8080/> (`web(8091)` picks another port). It needs nothing beyond
+then open <http://127.0.0.1:8080/> (`web(8091)` picks another port; a taken port moves the
+interface on by itself). It needs nothing beyond
 SWI-Prolog: the page comes from `library(http/http_server)`, and every button posts the same
 command string to the same `dispatch/1` the terminal uses, so a refusal reads identically.
 `webui.pl`, `webui.css` and `webui.js` have to sit next to the game; without them the text

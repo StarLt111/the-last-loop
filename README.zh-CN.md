@@ -57,7 +57,8 @@ Release 里的 [`TheLastLoop-Portable-win64-v1.9.2.zip`](https://github.com/Star
 游戏本体、可选的浏览器页面和报告都在里面。解压到任意目录后
 
 - 双击 `TheLastLoop.cmd` —— 文字版（`drive(l3).`、`look.`、`quit.`）；
-- 双击 `TheLastLoop-Web.cmd` —— 同一个游戏，外加 <http://localhost:8080/> 的浏览器页面。
+- 双击 `TheLastLoop-Web.cmd` —— 同一个游戏，外加 <http://127.0.0.1:8080/> 的浏览器页面。
+  启动器会先等端口真的能访问再打开浏览器；万一没弹出标签页，地址就印在游戏窗口里。
 
 运行时不联网、不下载任何东西：两个启动脚本自己设好 `LASTLOOP_SWIPL`、
 `LASTLOOP_PYTHON` 与 `LASTLOOP_BUILD`。
@@ -79,7 +80,7 @@ Release 里的 [`TheLastLoop-Portable-win64-v1.9.2.zip`](https://github.com/Star
 ?- web.
 ```
 
-然后打开 <http://localhost:8080/>（`web(8091)` 可换端口）。除 SWI-Prolog 外不需要任何依赖：
+然后打开 <http://127.0.0.1:8080/>（`web(8091)` 可换端口；8080 被占用时会自动往后挪）。除 SWI-Prolog 外不需要任何依赖：
 页面由 `library(http/http_server)` 提供，每个按钮提交的命令字符串走的都是终端的同一个
 `dispatch/1`，所以拒绝信息与终端一字不差。`webui.pl`、`webui.css`、`webui.js` 必须与游戏同
 目录；缺了它们文本游戏照常运行，并会说明这一点。

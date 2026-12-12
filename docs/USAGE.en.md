@@ -297,7 +297,7 @@ the database is written `user:assertz(...)` / `user:retract(...)`.
 
 ```prolog
 ?- web.
-  The Last Loop is being served at http://localhost:8080/
+  The Last Loop is being served at http://127.0.0.1:8080/
 ```
 
 Open that address for the map, the status bar and the command log; type `drive(l3).`,

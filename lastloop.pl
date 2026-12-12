@@ -2056,8 +2056,19 @@ start_web_ui(Port) :-
     ;   writeln('  webui.pl is not next to lastloop.pl, so there is no browser interface.'),
         fail
     ),
-    (   catch(webui:serve(Port), ServeError,
-              ( print_message(warning, ServeError), fail ))
-    ->  true
+    (   serve_free_port(Port, Chosen)
+    ->  (   Chosen =:= Port
+        ->  true
+        ;   format('  Port ~w is busy, so the interface moved to ~w.~n', [Port, Chosen])
+        )
     ;   writeln('  The browser interface could not start; the text game is unaffected.')
     ).
+
+%!  serve_free_port(+First, -Chosen) is semidet.
+%
+%   Try First, then the ten ports above it, so a demo does not fail because
+%   something else on the machine already owns 8080.
+serve_free_port(First, Chosen) :-
+    between(0, 10, Offset),
+    Chosen is First + Offset,
+    catch(webui:serve(Chosen), _, fail).

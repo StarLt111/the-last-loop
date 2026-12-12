@@ -47,9 +47,23 @@ if not exist "%LASTLOOP_SWIPL%" (\r
 {tail}endlocal\r
 '''
 
-WEB_EXTRA = '''echo Starting the game and the browser interface on http://localhost:8080/\r
+WEB_EXTRA = '''echo Starting the game and the browser interface on http://127.0.0.1:8080/\r
 echo Leave this window open; type quit. here to stop the server.\r
-start "" cmd /c "timeout /t 3 >nul & start http://localhost:8080/"\r
+start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%HERE%open-page.ps1"\r
+'''
+
+# Waits for the server to answer before opening a browser, so the page never
+# lands on "cannot reach this site" because the planner was still starting.
+OPEN_PAGE = '''param([int]$Port = 8080)
+$url = "http://127.0.0.1:$Port/"
+for ($i = 0; $i -lt 60; $i++) {
+    try {
+        $response = Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 $url
+        if ($response.StatusCode -eq 200) { break }
+    } catch { }
+    Start-Sleep -Milliseconds 500
+}
+Start-Process $url
 '''
 
 README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
@@ -57,7 +71,8 @@ README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
 不需要安装任何东西：SWI-Prolog 与 Python（含 pyperplan）都在这个文件夹里。
 
 1. 双击 TheLastLoop.cmd      文字版，按提示输入命令（drive(l3). look. quit.）
-2. 双击 TheLastLoop-Web.cmd  文字版 + 浏览器界面，自动打开 http://localhost:8080/
+2. 双击 TheLastLoop-Web.cmd  文字版 + 浏览器界面，自动打开 http://127.0.0.1:8080/
+   （浏览器没自动弹出来时，手动在地址栏输入 http://127.0.0.1:8080/ 即可）
 3. 想先看规则：game\\report.pdf（英文报告），game\\transcript.txt（一次通关记录）
 
 演示用的固定剧本（输入后自动播放，不需要你操作）：
@@ -111,6 +126,8 @@ def write_launchers(root):
         fh.write(LAUNCHER.format(extra='', goal='start', tail='if errorlevel 1 pause\r\n'))
     with open(os.path.join(root, 'TheLastLoop-Web.cmd'), 'w', newline='', encoding='ascii') as fh:
         fh.write(LAUNCHER.format(extra=WEB_EXTRA, goal='"start,dispatch(web)"', tail=''))
+    with open(os.path.join(root, 'open-page.ps1'), 'w', newline='\r\n', encoding='utf-8') as fh:
+        fh.write(OPEN_PAGE)
     with open(os.path.join(root, 'README-运行.txt'), 'w', newline='\r\n', encoding='utf-8-sig') as fh:
         fh.write(README)
 

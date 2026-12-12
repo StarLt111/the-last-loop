@@ -438,7 +438,7 @@ swipl -q tests/run_tests.pl && python tools/package_zip.py
 
 ```prolog
 ?- web.
-  The Last Loop is being served at http://localhost:8080/
+  The Last Loop is being served at http://127.0.0.1:8080/
 ```
 
 打开该地址即可看到地图、状态条与命令日志；`drive(l3).`、`take(wrench).` 等命令直接输入，

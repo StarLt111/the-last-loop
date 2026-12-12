@@ -32,11 +32,41 @@
 serve :- serve(8080).
 
 serve(Port) :-
-    catch(http_server(http_dispatch, [port(Port)]), Error,
-          ( print_message(warning, Error), fail )),
+    catch(http_server(http_dispatch, [port(Port), ip('127.0.0.1')]), _, fail),
+    format(atom(Url), 'http://127.0.0.1:~w/', [Port]),
     nl,
-    format('  The Last Loop is being served at http://localhost:~w/~n', [Port]),
-    format('  Leave this terminal open; Ctrl-C stops the server.~n~n', []).
+    format('  The Last Loop is being served at ~w~n', [Url]),
+    format('  Leave this window open; type quit. here to stop the server.~n~n', []),
+    wait_for_port(Port, 60),
+    open_browser(Url).
+
+%!  wait_for_port(+Port, +Tries) is det.
+%
+%   The server runs on its own thread, so give it a moment before opening a browser
+%   that would otherwise show "this site cannot be reached".
+wait_for_port(_Port, 0) :- !.
+wait_for_port(Port, Tries) :-
+    format(atom(Url), 'http://127.0.0.1:~w/', [Port]),
+    (   catch(http_open(Url, Stream, [timeout(1)]), _, fail)
+    ->  close(Stream, [force(true)])
+    ;   sleep(0.1),
+        Tries1 is Tries - 1,
+        wait_for_port(Port, Tries1)
+    ).
+
+%!  open_browser(+Url) is det.
+%
+%   LASTLOOP_NO_BROWSER=1 keeps the interface from opening a window of its own.
+open_browser(Url) :-
+    (   catch(getenv('LASTLOOP_NO_BROWSER', Flag), _, fail),
+        Flag == '1'
+    ->  true
+    ;   current_prolog_flag(windows, true)
+    ->  catch(process_create('C:/Windows/System32/cmd.exe',
+                             ['/c', 'start', '', Url], [process(_)]), _, true)
+    ;   catch(process_create('xdg-open', [Url], [process(_)]), _,
+              catch(process_create('open', [Url], [process(_)]), _, true))
+    ).
 
 /* --- the page ------------------------------------------------------- */
 
