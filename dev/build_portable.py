@@ -43,7 +43,7 @@ if not exist "%LASTLOOP_SWIPL%" (\r
   pause\r
   exit /b 1\r
 )\r
-{extra}"%LASTLOOP_SWIPL%" -q -f lastloop.pl -g "catch(({goal}), E, (print_message(warning, E), true)), true"\r
+{pre}"%LASTLOOP_SWIPL%" -q -f lastloop.pl -g "catch(({goal}), E, (print_message(warning, E), true)), true"\r
 if errorlevel 1 (\r
   echo.\r
   echo The game stopped with the error above.  Copy this window if you need help.\r
@@ -53,8 +53,41 @@ pause\r
 endlocal\r
 '''
 
-WEB_EXTRA = '''set "LASTLOOP_OPEN_BROWSER=0"\r
-echo Starting the game and the browser interface.  Leave this window open.\r
+# A plain cmd.exe window does not parse ANSI until ENABLE_VIRTUAL_TERMINAL_PROCESSING
+# is set on its screen buffer.  One small PowerShell call does that for the console
+# the game is about to share; its exit code says whether the window can render colour.
+VT_ON = '''# Turn on ANSI escape rendering for the console this script runs in.
+# Exit 0 when the console now understands colour, 1 when it cannot.
+$ErrorActionPreference = 'Stop'
+$sig = @"
+using System;
+using System.Runtime.InteropServices;
+public class VtMode {
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr GetStdHandle(int n);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool GetConsoleMode(IntPtr h, out uint m);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleMode(IntPtr h, uint m);
+}
+"@
+try {
+  Add-Type -TypeDefinition $sig -ErrorAction Stop
+  $h = [VtMode]::GetStdHandle(-11)
+  $m = [uint32]0
+  if (-not [VtMode]::GetConsoleMode($h, [ref]$m)) { exit 1 }
+  if (-not [VtMode]::SetConsoleMode($h, $m -bor 0x4)) { exit 1 }
+  exit 0
+} catch { exit 1 }
+'''
+
+TEXT_PRE = '''rem Colour needs a console that parses ANSI: switch it on first.\r
+powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%vt-on.ps1" >nul 2>&1\r
+set "VT=%ERRORLEVEL%"\r
+set "LASTLOOP_COLOR=0"\r
+if "%VT%"=="0" set "LASTLOOP_COLOR=1"\r
+if "%VT%"=="0" set "LASTLOOP_VT=1"\r
+'''
+
+WEB_PRE = '''set "LASTLOOP_NO_BROWSER=1"\r
+echo Starting the browser interface.  This window is the server; leave it open.\r
 if exist "%LASTLOOP_BUILD%\\port.txt" del "%LASTLOOP_BUILD%\\port.txt"\r
 start "" /min "%HERE%open-page.cmd"\r
 '''
@@ -87,11 +120,21 @@ if %TRIES% GEQ 40 goto fail\r
 ping -n 2 127.0.0.1 >nul\r
 goto waitpage\r
 :open\r
-if defined LASTLOOP_NO_BROWSER (\r
-  echo http://127.0.0.1:%PORT%/\r
-  exit /b 0\r
-)\r
-start "" "http://127.0.0.1:%PORT%/"\r
+if defined LASTLOOP_NO_BROWSER goto show\r
+set "URL=http://127.0.0.1:%PORT%/"\r
+set "BROWSER="\r
+if exist "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"\r
+if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "BROWSER=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"\r
+if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "BROWSER=%ProgramFiles%\Google\Chrome\Application\chrome.exe"\r
+if exist "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" set "BROWSER=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"\r
+if not defined BROWSER goto default\r
+start "" "%BROWSER%" --new-window "%URL%"\r
+exit /b 0\r
+:default\r
+start "" "%URL%"\r
+exit /b 0\r
+:show\r
+echo http://127.0.0.1:%PORT%/\r
 exit /b 0\r
 :fail\r
 exit /b 1\r
@@ -101,11 +144,16 @@ README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
 
 不需要安装任何东西：SWI-Prolog 与 Python（含 pyperplan）都在这个文件夹里。
 
-1. 双击 TheLastLoop.cmd      文字版，按提示输入命令（drive(l3). look. quit.）
-2. 双击 TheLastLoop-Web.cmd  文字版 + 浏览器界面，1-2 秒内自动打开浏览器
-   （地址一般是 http://127.0.0.1:8080/；8080 被占用会自动换到 8081 等，
-   窗口里会打印实际地址；没弹出来就手动输入那一行）
+1. 双击 Start-TheLastLoop.cmd     文字版（彩色），按提示输入命令（drive(l3). look. quit.）
+   （TheLastLoop.cmd 是同一个文件，名字不同而已）
+2. 双击 Start-TheLastLoop-Web.cmd 网页版：窗口是服务器，浏览器会自动打开页面
+   （地址一般是 http://127.0.0.1:8080/；8080 被占用会自动换到 8081 等，窗口里会打印实际地址；
+    如果浏览器没弹出来，把窗口里那行 http://... 复制到浏览器地址栏即可）
 3. 想先看规则：game\\report.pdf（英文报告），game\\transcript.txt（一次通关记录）
+
+颜色：启动器会先把控制台切成 ANSI 模式再进游戏，所以文字版默认是彩色的。
+      如果地图显示成 [1;36m 这类字符，说明这个窗口不支持 ANSI，改用 Windows Terminal 双击同一个 .cmd。
+      游戏里 colour(off). 关色，colour(on). 开色并立即重画地图。
 
 演示用的固定剧本（输入后自动播放，不需要你操作）：
    start(win).      必赢：9 回合通关，201 分
@@ -154,12 +202,22 @@ def build_python(env_dir, out):
 
 
 def write_launchers(root):
+    text = LAUNCHER.replace('{pre}', TEXT_PRE).replace(
+        '{goal}', 'start')
+    web = LAUNCHER.replace('{pre}', WEB_PRE).replace(
+        '{goal}', 'web_serve(8080)')
+    with open(os.path.join(root, 'Start-TheLastLoop.cmd'), 'w', newline='', encoding='ascii') as fh:
+        fh.write(text)
+    with open(os.path.join(root, 'Start-TheLastLoop-Web.cmd'), 'w', newline='', encoding='ascii') as fh:
+        fh.write(web)
     with open(os.path.join(root, 'TheLastLoop.cmd'), 'w', newline='', encoding='ascii') as fh:
-        fh.write(LAUNCHER.format(extra='', goal='start', tail=''))
+        fh.write(text)
     with open(os.path.join(root, 'TheLastLoop-Web.cmd'), 'w', newline='', encoding='ascii') as fh:
-        fh.write(LAUNCHER.format(extra=WEB_EXTRA, goal='start,dispatch(web)', tail=''))
+        fh.write(web)
     with open(os.path.join(root, 'open-page.cmd'), 'w', newline='', encoding='ascii') as fh:
         fh.write(OPEN_PAGE)
+    with open(os.path.join(root, 'vt-on.ps1'), 'w', newline='', encoding='ascii') as fh:
+        fh.write(VT_ON)
     with open(os.path.join(root, 'README-运行.txt'), 'w', newline='\r\n', encoding='utf-8-sig') as fh:
         fh.write(README)
 

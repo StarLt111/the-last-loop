@@ -134,9 +134,13 @@ track a yellow `x`; station numbers are white and the track itself is dim grey. 
 status line turns red as soon as either car switches to hunt or raid, and stays dim while
 both are still patrolling. Colour is only switched on where the terminal is known to
 understand ANSI sequences (Windows Terminal, ConEmu, ANSICON, the VS Code terminal, or any
-Unix terminal); a plain `cmd.exe` window stays plain instead of printing garbage. Force it
-with `colour(on).` or by setting `LASTLOOP_COLOR=1` before starting. Redirected output is
-always plain, which is why `transcript.txt` has no escape codes in it.
+Unix terminal); a plain `cmd.exe` window stays plain instead of printing garbage. In the portable
+pack, `Start-TheLastLoop.cmd` switches the console into ANSI mode first (via `vt-on.ps1`, i.e.
+`ENABLE_VIRTUAL_TERMINAL_PROCESSING`) and only then turns colour on; if that call fails the game
+runs plain but still runs. Forcing `colour(on).` also repaints the map and the status line, so the
+change is visible at once; if escapes such as `[1;36m` still show up literally, the window cannot
+render them - open the same `.cmd` in Windows Terminal.
+Redirected output (for example when `transcript.txt` is generated) is always plain.
 
 ## 5. Commands
 

@@ -220,7 +220,7 @@ Tracks run l1->l2->l3->l1 and l1->l4->l5->l1 (one way only).
 
 地图和结局行是带颜色的：你是绿色 `@`，Warden 是红色 `W`，Scavenger 是品红 `S`，焊死的轨道是黄色 `x`，站点编号是白色、轨道是暗灰；**任一对手切到 hunt / raid 时，状态行整行变红**，开局时它是暗灰。
 
-颜色默认只在确定支持的终端里打开（Windows Terminal、ConEmu、ANSICON、VS Code 终端，或 Unix 终端）。cmd.exe 默认不解析 ANSI，所以那里默认是关的、不会出现乱码；想强制打开就敲 `colour(on).`，或在启动前 `set LASTLOOP_COLOR=1`。转存到文件时（例如生成 `transcript.txt`）颜色会自动关闭。
+颜色默认只在确定支持的终端里打开（Windows Terminal、ConEmu、ANSICON、VS Code 终端，或 Unix 终端）。cmd.exe 本身不解析 ANSI，所以便携包里的 `Start-TheLastLoop.cmd` 会先用 `vt-on.ps1` 把当前控制台切成 VT 模式（`ENABLE_VIRTUAL_TERMINAL_PROCESSING`）再启动游戏——成功就 `set LASTLOOP_COLOR=1`，失败就保持无色并照常运行。`colour(on).` 会强开颜色并**重画地图与状态行**，所以效果立刻看得见；如果那个窗口仍然显示 `[1;36m` 之类的字符，说明控制台确实不支持 ANSI，换 Windows Terminal 双击同一个 `.cmd` 即可。转存到文件时（例如生成 `transcript.txt`）颜色会自动关闭。
 
 规则细节：
 

@@ -1705,11 +1705,26 @@ dash_line :-
 
 colour_report :-
     (   colour_on
-    ->  writeln('  Colour is on.  colour(off). turns it off; LASTLOOP_COLOR=0 does the same.')
+    ->  writeln('  Colour is on.  colour(off). turns it off; LASTLOOP_COLOR=0 does the same.'),
+        (   current_prolog_flag(windows, true),
+            \+ getenv('LASTLOOP_VT', _)
+        ->  writeln('  If escapes like [1;36m appear literally, this console cannot render them;'),
+            writeln('  the launcher (Start-TheLastLoop.cmd) switches that on before the game.')
+        ;   true
+        )
     ;   writeln('  Colour is off.  colour(on). turns it on; LASTLOOP_COLOR=1 does the same.')
     ).
 
-set_colour_to(on)  :- !, set_prolog_flag(color_term, true),  colour_report.
+%  Switching colour on repaints the screen: a flag nobody can see looks like a
+%  command that did nothing.
+set_colour_to(on)  :-
+    !,
+    set_prolog_flag(color_term, true),
+    colour_report,
+    (   colour_on
+    ->  nl, map, status_line
+    ;   true
+    ).
 set_colour_to(off) :- !, set_prolog_flag(color_term, false), colour_report.
 set_colour_to(V)   :-
     format("  colour(~w): use colour(on). or colour(off).~n", [V]).
@@ -2073,6 +2088,20 @@ start_web_ui(Port) :-
         )
     ;   writeln('  The browser interface could not start; the text game is unaffected.')
     ).
+
+%!  web_serve(+Port) is det.
+%
+%   The launcher's entry point for the browser interface: start the server and
+%   keep this process alive for it.  The server runs in its own threads, so the
+%   main thread only has to stay out of the way until the window is closed.
+web_serve(Port) :-
+    (   here(_)
+    ->  true
+    ;   reset_state(normal)
+    ),
+    start_web_ui(Port),
+    writeln('  This window is the server; close it or press Ctrl+C to stop.'),
+    catch(thread_get_message(_), _, true).
 
 %!  clear_port_file is det.
 %

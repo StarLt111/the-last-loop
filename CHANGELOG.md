@@ -10,6 +10,30 @@ All notable changes to this project. Format follows
 
 ---
 
+## [1.9.6] - 2026-12-13
+
+### Fixed / 修复
+
+- **Colour works in a plain cmd.exe window.** The console has to be put into ANSI mode
+  (`ENABLE_VIRTUAL_TERMINAL_PROCESSING`) before the game writes escapes; the launchers now do that through a
+  one-second PowerShell call (`vt-on.ps1`) and only claim colour when it succeeded. `colour(on).` also repaints
+  the map and the status line, so switching it on shows an effect instead of just a sentence.
+  **普通 cmd.exe 窗口里颜色可用了**：游戏写转义序列之前，控制台必须先进入 ANSI 模式，启动器现在用一次
+  `vt-on.ps1`（约一秒）完成，成功才声称有颜色；`colour(on).` 会重画地图和状态行，开关立刻看得见。
+- **The browser launcher starts the server.** It used to run the text loop first (`start, dispatch(web)`), so
+  `dispatch(web)` never fired and no page could open. It now calls `web_serve/1`, which seeds a fresh game,
+  serves, and keeps the process alive until the window is closed.
+  **网页版启动器现在真的会起服务器**：旧版先跑文字循环（`start, dispatch(web)`），`dispatch(web)` 永远轮不到，
+  页面自然打不开。现在调用 `web_serve/1`：先铺一局新游戏、再起服务，并让进程活到窗口关闭。
+- **The page opener no longer depends on the default browser being sane.** It prefers Edge, then Chrome, then
+  the shell association (this machine still associates `http` with Internet Explorer).
+  **打开页面的助手不再假设默认浏览器正常**：优先 Edge，其次 Chrome，最后才交给系统关联（这台机器的 `http`
+  关联还指向 IE）。
+- **A five-file submission pack is built by a script.** `dev/make_submission.py` writes
+  `dist/submission/JC4002-CS-Group-<n>.zip` with exactly `lastloop.pl`, `adversary_domain.pddl`,
+  `adversary_problem.pddl`, `transcript.txt` and `report.pdf` at the top level.
+  **提交包由脚本生成**：`dev/make_submission.py` 产出 `JC4002-CS-Group-<n>.zip`，顶层就是评分表要求的五个文件。
+
 ## [1.9.5] - 2026-12-13
 
 ### Fixed / 修复
