@@ -10,6 +10,16 @@ All notable changes to this project. Format follows
 
 ---
 
+## [1.9.4] - 2026-12-13
+
+### Fixed
+
+- The launchers no longer vanish when the game stops early. The goal handed to SWI-Prolog is
+  wrapped so that a failure is printed instead of ending the process with status 1, and the window
+  always waits for a key press before it closes - a failed start is now readable instead of a flash.
+- A failed browser interface says why: `web.` distinguishes a missing `webui.pl` from a module that
+  loaded badly, and prints the error for every port it tried.
+
 ## [1.9.3] - 2026-12-13
 
 ### Fixed

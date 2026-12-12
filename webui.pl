@@ -32,7 +32,7 @@
 serve :- serve(8080).
 
 serve(Port) :-
-    catch(http_server(http_dispatch, [port(Port), ip('127.0.0.1')]), _, fail),
+    http_server(http_dispatch, [port(Port), ip('127.0.0.1')]),
     format(atom(Url), 'http://127.0.0.1:~w/', [Port]),
     nl,
     format('  The Last Loop is being served at ~w~n', [Url]),

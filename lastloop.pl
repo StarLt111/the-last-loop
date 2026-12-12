@@ -2052,7 +2052,9 @@ start_web_ui(Port) :-
         directory_file_path(G, 'webui.pl', File),
         exists_file(File)
     ->  catch(use_module(File, [serve/1]), UnitError,
-              ( print_message(warning, UnitError), fail ))
+              ( format(user_error, '~n  webui.pl is there but did not load:~n  ~p~n', [UnitError]),
+                fail
+              ))
     ;   writeln('  webui.pl is not next to lastloop.pl, so there is no browser interface.'),
         fail
     ),
@@ -2071,4 +2073,7 @@ start_web_ui(Port) :-
 serve_free_port(First, Chosen) :-
     between(0, 10, Offset),
     Chosen is First + Offset,
-    catch(webui:serve(Chosen), _, fail).
+    catch(webui:serve(Chosen), Error,
+          ( format(user_error, '~n  port ~w: ~p~n', [Chosen, Error]),
+            fail
+          )).

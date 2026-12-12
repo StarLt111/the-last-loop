@@ -43,8 +43,14 @@ if not exist "%LASTLOOP_SWIPL%" (\r
   pause\r
   exit /b 1\r
 )\r
-{extra}"%LASTLOOP_SWIPL%" -q -f lastloop.pl -g {goal}\r
-{tail}endlocal\r
+{extra}"%LASTLOOP_SWIPL%" -q -f lastloop.pl -g "catch(({goal}), E, (print_message(warning, E), true)), true"\r
+if errorlevel 1 (\r
+  echo.\r
+  echo The game stopped with the error above.  Copy this window if you need help.\r
+)\r
+echo.\r
+pause\r
+endlocal\r
 '''
 
 WEB_EXTRA = '''echo Starting the game and the browser interface on http://127.0.0.1:8080/\r
@@ -123,9 +129,9 @@ def build_python(env_dir, out):
 
 def write_launchers(root):
     with open(os.path.join(root, 'TheLastLoop.cmd'), 'w', newline='', encoding='ascii') as fh:
-        fh.write(LAUNCHER.format(extra='', goal='start', tail='if errorlevel 1 pause\r\n'))
+        fh.write(LAUNCHER.format(extra='', goal='start', tail=''))
     with open(os.path.join(root, 'TheLastLoop-Web.cmd'), 'w', newline='', encoding='ascii') as fh:
-        fh.write(LAUNCHER.format(extra=WEB_EXTRA, goal='"start,dispatch(web)"', tail=''))
+        fh.write(LAUNCHER.format(extra=WEB_EXTRA, goal='start,dispatch(web)', tail=''))
     with open(os.path.join(root, 'open-page.ps1'), 'w', newline='\r\n', encoding='utf-8') as fh:
         fh.write(OPEN_PAGE)
     with open(os.path.join(root, 'README-运行.txt'), 'w', newline='\r\n', encoding='utf-8-sig') as fh:
