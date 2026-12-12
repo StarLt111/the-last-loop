@@ -29,6 +29,9 @@ All notable changes to this project. Format follows
   same seed (167 instead of the documented 163). The two paths are now bit-for-bit identical.
   **在提示符里敲 `start(Tag)` 与命令行 `-g` 启动现在是同一局**：`restart_into/1` 原先漏掉了
   "构建目标"那一步（巡逻目标会抽一条随机轨道），同一种子会玩出 167 分而不是文档里的 163 分。
+- **The demo pack was rebuilt.** `TheLastLoop-Portable-win64-v1.9.5.zip` carries this version and is
+  attached to the v1.9.5 release; `start(recover).` in the pack now scores 163 like the transcript.
+  **演示包已重建**：`TheLastLoop-Portable-win64-v1.9.5.zip` 已附在 v1.9.5 release 上。
 
 ## [1.9.4] - 2026-12-13
 

@@ -71,24 +71,30 @@ set /a TRIES=0\r
 :waitport\r
 if exist "%PORTFILE%" goto readport\r
 set /a TRIES+=1\r
-if %TRIES% GEQ 60 exit /b 1\r
+if %TRIES% GEQ 60 goto fail\r
 ping -n 2 127.0.0.1 >nul\r
 goto waitport\r
 :readport\r
 set "PORT="\r
 set /p PORT=<"%PORTFILE%"\r
-if "%PORT%"=="" exit /b 1\r
+if "%PORT%"=="" goto fail\r
 set /a TRIES=0\r
 :waitpage\r
 curl -s -m 1 -o nul "http://127.0.0.1:%PORT%/"\r
 if not errorlevel 1 goto open\r
 set /a TRIES+=1\r
-if %TRIES% GEQ 40 exit /b 1\r
+if %TRIES% GEQ 40 goto fail\r
 ping -n 2 127.0.0.1 >nul\r
 goto waitpage\r
 :open\r
+if defined LASTLOOP_NO_BROWSER (\r
+  echo http://127.0.0.1:%PORT%/\r
+  exit /b 0\r
+)\r
 start "" "http://127.0.0.1:%PORT%/"\r
 exit /b 0\r
+:fail\r
+exit /b 1\r
 '''
 
 README = """The Last Loop - portable Windows demo / 末班环线 便携演示包
@@ -191,7 +197,7 @@ def main():
         shutil.copy2(os.path.join(here, name), os.path.join(game, name))
     write_launchers(root)
 
-    tag = os.environ.get('LASTLOOP_TAG', 'v1.9.2')
+    tag = os.environ.get('LASTLOOP_TAG', 'v1.9.5')
     out = os.path.join(here, args.out, '%s-win64-%s.zip' % (args.name, tag))
     if os.path.exists(out):
         os.remove(out)
